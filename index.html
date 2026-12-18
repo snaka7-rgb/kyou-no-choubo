@@ -149,11 +149,13 @@ input.in:focus{outline:2px solid var(--role);border-color:transparent}
 
 /* sheet / modal */
 .overlay{position:fixed;inset:0;background:rgba(20,22,25,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:94vh;max-height:94dvh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
 .sheet-head{display:flex;align-items:center;gap:8px;position:sticky;top:-14px;background:var(--bg);padding:6px 0 8px;z-index:2}
 .sheet-head h2{flex:1;margin:0}
 .sheet-head button{border:0;background:#e6e3dc;border-radius:10px;min-height:44px;padding:9px 16px;font-size:15px}
 .dialog-wrap{align-items:center;padding:16px}
+/* 確認・お知らせは、はじめに・役割の選択などの画面より上に出す（トーストよりは下） */
+#confirmBox{z-index:75}
 .dialog{background:#fff;border-radius:16px;padding:18px;max-width:400px;width:100%}
 .dialog p{margin:0 0 16px;white-space:pre-wrap}
 .dialog .row button{flex:1}
@@ -191,7 +193,7 @@ input.in:focus{outline:2px solid var(--role);border-color:transparent}
 .preset-box{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .preset-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .preset-head span{flex:1;font-size:13px;font-weight:600;color:var(--sub)}
-.preset-head button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;min-width:54px;padding:4px 10px;font-size:13px;color:var(--role)}
+.preset-head button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:44px;min-width:54px;padding:4px 10px;font-size:13px;color:var(--role)}
 .preset-head button.on{background:var(--out);border-color:var(--out);color:#fff}
 .chips button.pr{text-align:left;line-height:1.28;padding:8px 11px;border-color:var(--role);background:#fafbfc}
 .chips button.pr .ps{display:block;font-size:11.5px;font-weight:400;margin-top:2px}
@@ -208,7 +210,7 @@ input.in:focus{outline:2px solid var(--role);border-color:transparent}
 /* 摘要から選ぶ（v2.6）：摘要の候補チップに相手科目を小さく添える・入金/出金は小さめ・取引先はたたむ */
 .mm-only{display:none}
 .mode-memo .mm-only{display:block}
-.mode-memo .seg.tsel button{padding:8px 0;font-size:15px;border-width:1.5px}
+.mode-memo .seg.tsel button{padding:8px 0;font-size:15px;border-width:1.5px;min-height:44px}
 input.in.memo-big{font-size:20px;padding:14px 12px}
 .chips button.mc{text-align:left;line-height:1.3;padding:8px 12px}
 .chips button.mc .ca{display:block;font-size:11.5px;font-weight:400;margin-top:2px}
@@ -310,13 +312,14 @@ table.ledger tr.carry-row td.cm{white-space:normal}
 .ledger-foot b{font-size:18px}
 .lsearch{background:#fff;border-radius:var(--radius);padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .ls-inwrap{position:relative;display:flex;align-items:center}
-input.in.ls-in{padding:9px 38px 9px 12px;font-size:15px}
-.ls-clr{position:absolute;right:4px;border:0;background:transparent;color:var(--sub);min-width:38px;min-height:38px;font-size:20px;line-height:1;border-radius:8px}
+input.in.ls-in{padding:9px 46px 9px 12px;font-size:15px;min-height:44px}
+input.in.ls-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.ls-clr{position:absolute;right:4px;border:0;background:transparent;color:var(--sub);min-width:44px;min-height:44px;font-size:20px;line-height:1;border-radius:8px}
 .ls-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .ls-seg{display:inline-flex;background:#f0eee8;border-radius:8px;padding:2px;gap:2px}
-.ls-seg button{border:0;background:transparent;color:var(--sub);border-radius:6px;min-height:36px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.ls-seg button{border:0;background:transparent;color:var(--sub);border-radius:6px;min-height:44px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
 .ls-seg button.on{background:var(--role);color:#fff}
-.ls-reset{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--role);border-radius:8px;min-height:36px;padding:4px 10px;font-size:13px;font-weight:600}
+.ls-reset{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--role);border-radius:8px;min-height:44px;padding:4px 10px;font-size:13px;font-weight:600}
 .ls-stat{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 
 /* 保存失敗の常時表示 */
@@ -904,8 +907,9 @@ var EXPORT_FORMAT = 'choubo-export';
 var BACKUP_FORMAT = 'choubo-backup';
 /* 復元で受け付けるバックアップの format（新形式と、旧版の「<コード>-suitocho-backup」） */
 function isBackupFormat(f){ return typeof f === 'string' && (f === BACKUP_FORMAT || /-suitocho-backup$/.test(f)); }
-var APP_VERSION = '2.9';
+var APP_VERSION = '3.0';
 var APP_HISTORY = [
+  ['3.0', '全般テストによる改善（開いたまま日付が変わったら今日へ移る、設定が壊れた保存データでも記録を残す、令和より前の日付は入れられないように、小さいボタンを押しやすく、確認画面が隠れないように）'],
   ['2.9', '二重HTML・不要記述の整理、端末時計ズレ・修正シート新規保存の二度押し対策、使い方の案内を追加'],
   ['2.8', '同じ内容の確認は、直前（1分以内）に保存したときだけ出すように'],
   ['2.7', 'HTML二重構造・外部依存の整理、定型セット（ワンタップ呼び出し）と電卓機能、帳簿の検索・絞り込み'],
@@ -944,6 +948,7 @@ var MAX_AMOUNT = 999999999;     /* 1件の金額の上限（9桁） */
 var MAX_BALANCE = 99999999999;  /* 開始残高・前月繰越の上限（11桁） */
 var MAX_ENTRIES = 200000;       /* 復元・読み込みで受け付ける記録数の上限 */
 var LAST_MIGRATE_DROPPED = 0;   /* 直近の migrateState で捨てた不正な記録の数 */
+var LAST_MIGRATE_NOSETTINGS = false; /* 直近の migrateState で設定が無く、初期設定で補った */
 
 /* JDL の科目コード → 科目名（書き出し・帳簿表示はこれを優先。元帳上は全角4文字に切り詰め） */
 var JDL_NAMES = {
@@ -1070,8 +1075,10 @@ function defaultState(role, today){
 /* 保存データ・復元データの読み込み時の補正（旧データ → 現行形式）。
    壊れた値・想定外の型・__proto__ 等のキーは捨て、必要なフィールドだけで組み直す */
 function migrateState(s, role, today){
-  if (!isObj(s) || !isObj(s.settings)) s = defaultState(role, today);
-  var src = s.settings, dropped = 0;
+  if (!isObj(s)) s = defaultState(role, today);
+  /* 設定だけが壊れている（無い）ときは、記録を捨てずに初期設定で読み込む（開始日は空＝全記録を残高に含める） */
+  LAST_MIGRATE_NOSETTINGS = !isObj(s.settings) && Array.isArray(s.entries) && s.entries.length > 0;
+  var src = isObj(s.settings) ? s.settings : (function(){ var d = defaultState(role, today).settings; d.openDate = ''; return d; })(), dropped = 0;
   var st = {
     openBal: toInt(src.openBal, -MAX_BALANCE, MAX_BALANCE),
     openDate: validDate(src.openDate) ? src.openDate : '',
@@ -2096,6 +2103,10 @@ var KEY_ERRLOG = KEY_PREFIX + 'errlog';
 var KEY_SEENVER = KEY_PREFIX + 'seenver';
 var KEY_PENDCODE = KEY_PREFIX + 'pendcode';  /* 役割を選ぶ前に ?c= で受け取った商号コード */
 var storageOK = true;
+/* 入力で受け付ける日付：令和（2019-05-01）以降。JDL の日付は令和の年で書くため、それより前は正しく書き出せない */
+var MIN_INPUT_DATE = '2019-05-01';
+function validInputDate(s){ return validDate(s) && s >= MIN_INPUT_DATE; }
+var DATE_RANGE_MSG = '令和元年5月1日〜2099年の日付を選んでください';
 
 /* エラー記録（直近20件・時刻・メッセージ・行番号のみ。記録データは入れない） */
 function logError(msg, line){
@@ -2193,7 +2204,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 var brokenNotice = '';
 function load(r){
   var raw = lsGet(KEY_DATA + r), s = null, broken = false;
-  if (raw){ try { s = JSON.parse(raw); } catch(e){ s = null; } if (!s || typeof s !== 'object') broken = true; }
+  if (raw){ try { s = JSON.parse(raw); } catch(e){ s = null; } if (!isObj(s)) broken = true; }
   if (broken){
     /* 壊れたデータは上書きせず、別のキーに退避してから空の状態で始める */
     var bk = KEY_DATA + r + '_broken_' + dateStr(new Date()).replace(/-/g, '');
@@ -2202,6 +2213,11 @@ function load(r){
   }
   var st;
   try { st = migrateState(s, r, today); } catch(e){ st = migrateState(null, r, today); }
+  if (raw && !broken && LAST_MIGRATE_NOSETTINGS){
+    var nk = KEY_DATA + r + '_before_fix_' + dateStr(new Date()).replace(/-/g, '');
+    if (!lsGet(nk)) lsSet(nk, raw);
+    brokenNotice = ROLES[r].label + 'の保存データの設定が読み取れなかったため、記録はそのままで設定を初期値に戻しました。\n開始日・開始残高・科目などを設定で確かめてください。元のデータは消さずに残してあります（' + nk + '）。事務所に連絡してください。';
+  }
   if (raw && !broken && LAST_MIGRATE_DROPPED){
     /* 読み取れない記録があった：元のデータを退避してから続ける */
     var fk = KEY_DATA + r + '_before_fix_' + dateStr(new Date()).replace(/-/g, '');
@@ -2356,7 +2372,7 @@ function showWizardStep(){
 }
 function wizardNext(){
   var cur = wz.steps[wz.i];
-  if (cur === 'date' && !validDate($('wzDate').value)){ toast('使い始める日を選んでください', true); return; }
+  if (cur === 'date' && !validInputDate($('wzDate').value)){ toast('使い始める日を選んでください（' + DATE_RANGE_MSG + '）', true); return; }
   if (cur === 'mail'){
     var v = $('wzMail').value.trim().replace(/[　\s]/g, ''); $('wzMail').value = v;
     if (v && !validMail(v)){ toast('メールアドレスの形を確認してください（空のままでも進めます）', true); return; }
@@ -2666,7 +2682,7 @@ function saveForm(){
   var date = $('fDate').value;
   var amount = parseInt(form.amt || '0', 10) || 0;
   if (!date){ toast('日付を選んでください', true); return; }
-  if (!validDate(date)){ toast('日付が正しくありません（2000〜2099年の日付を選んでください）', true); return; }
+  if (!validInputDate(date)){ toast('日付が正しくありません（' + DATE_RANGE_MSG + '）', true); return; }
   if (!form.acctName && tryAutoAcct(SF)){ toast('摘要から相手科目を選びました。よければもう一度「保存する」を押してください'); return; }
   if (!form.acctName){
     toast('相手科目を選んでください', true);
@@ -3237,7 +3253,7 @@ function saveQuick(){
     try { $('qAcctsLabel').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){ $('qAcctsLabel').scrollIntoView(); }
     return;
   }
-  if (!validDate(date)){ toast('日付が正しくありません', true); return; }
+  if (!validInputDate(date)){ toast('日付が正しくありません（' + DATE_RANGE_MSG + '）', true); return; }
   var cand = { date: date, type: qf.type === 'in' ? 'in' : 'out', acctName: qf.acctName, acctCode: qf.acctCode,
     partner: cleanStr($('qPartner').value, 60).trim(), amount: Math.min(amount, MAX_AMOUNT), memo: cleanStr($('qMemo').value, 200).trim() };
   if (findSameDayDup(state.entries, cand)){
@@ -3782,7 +3798,7 @@ var HELP = {
     steps: [
       '<b>入力</b>：レジのお金が出入りしたら、そのつど記録します。',
       '<b>毎日締める</b>：1日の終わりに「今日」画面の「本日を締める」を押します。基準額（78,000円など）より多い分は「小口から現金へ」の行が自動で入るので、その金額をレジから出してオーナー用の現金へ移します。足りないときは不足額が出るだけです（数え間違いや記録もれを確認してください）。',
-      '<b>月末に送る</b>：「月表示」の「事務所へ送る」を押して、Gmail などで事務所へ送ります（帳簿ファイル・データ・バックアップが添付されます）。',
+      '<b>月末に送る</b>：「月表示」の「事務所へ送る」を押して、Gmail などで事務所へ送ります（JDL取込用の仕訳・帳簿ファイル・データ・バックアップが添付されます）。',
       '<b>月に1回バックアップ</b>：月末の「事務所へ送る」でバックアップも一緒に送られます。今日画面に「バックアップを送ってください」と出たら、そのボタンで送ります。'
     ]
   },
@@ -3791,7 +3807,7 @@ var HELP = {
     steps: [
       '<b>入力</b>：オーナー用の現金が出入りしたら、そのつど記録します。',
       '<b>レジから受取</b>：小口現金用のタブレットで締めたときの「小口から現金へ」の金額を受け取ったら、「今日」画面の「レジから受取」を押して、その金額を入れます。',
-      '<b>月末に送る</b>：「月表示」の「事務所へ送る」を押して、Gmail などで事務所へ送ります（帳簿ファイル・データ・バックアップが添付されます）。',
+      '<b>月末に送る</b>：「月表示」の「事務所へ送る」を押して、Gmail などで事務所へ送ります（JDL取込用の仕訳・帳簿ファイル・データ・バックアップが添付されます）。',
       '<b>月に1回バックアップ</b>：月末の「事務所へ送る」でバックアップも一緒に送られます。今日画面に「バックアップを送ってください」と出たら、そのボタンで送ります。'
     ]
   }
@@ -4020,8 +4036,8 @@ function bind(){
   $('prevDay').onclick = function(){ curDate = addDays(curDate, -1); render(); };
   $('nextDay').onclick = function(){ curDate = addDays(curDate, 1); render(); };
   $('curDate').onchange = function(){
-    if (this.value && validDate(this.value)){ curDate = this.value; render(); }
-    else if (this.value){ toast('2000〜2099年の日付を選んでください', true); this.value = curDate; }
+    if (this.value && validInputDate(this.value)){ curDate = this.value; render(); }
+    else if (this.value){ toast(DATE_RANGE_MSG, true); this.value = curDate; }
   };
   $('dayList').addEventListener('keydown', function(ev){
     if (ev.key !== 'Enter' && ev.key !== ' ') return;
@@ -4123,7 +4139,7 @@ function bind(){
   $('carryAmt').addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !ev.isComposing){ ev.preventDefault(); saveCarry(); } });
   $('saveOpen').onclick = function(){
     var d = $('stOpenDate').value;
-    if (!d || !validDate(d)){ toast('開始日を選んでください', true); return; }
+    if (!d || !validInputDate(d)){ toast('開始日を選んでください（' + DATE_RANGE_MSG + '）', true); return; }
     state.settings.openDate = d; state.settings.openBal = parseAmount($('stOpenBal').value, MAX_BALANCE);
     save(); render(); toast('繰越残高を保存しました');
   };
@@ -4247,6 +4263,24 @@ function bind(){
     if (pcMQ.addEventListener) pcMQ.addEventListener('change', onMQ); else if (pcMQ.addListener) pcMQ.addListener(onMQ);
   }
 }
+
+/* ---------- 日付が変わったとき（開いたまま夜をまたいだ端末）：画面に戻ってきたら「今日」を新しい日付にする ----------
+   今日の日付を表示していたときだけ新しい今日へ移す（ほかの日を見ているときはそのまま） */
+function refreshToday(){
+  var t = dateStr(new Date());
+  if (t === today || !validDate(t)) return;
+  var old = today; today = t;
+  if (curDate === old){
+    curDate = t;
+    if (curMonth === ymOf(old)) curMonth = ymOf(t);
+    var d = parseDate(t);
+    toast('日付が変わったので、今日（' + (d.getMonth() + 1) + '/' + d.getDate() + '）の画面にしました');
+  }
+  if (!needChoose) render();
+}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') refreshToday(); });
+window.addEventListener('focus', refreshToday);
+window.addEventListener('pageshow', refreshToday);
 
 /* ---------- start ---------- */
 $('appVer').textContent = 'v' + APP_VERSION;
