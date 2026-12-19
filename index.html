@@ -307,7 +307,14 @@ table.ledger tr.carry-row td.cm{white-space:normal}
 .mailline .addr{font-weight:700;user-select:all;-webkit-user-select:all;word-break:break-all}
 .mailline .row{gap:8px;flex-wrap:wrap}
 .mailline button{border:1px solid var(--role);background:#fff;color:var(--role);border-radius:8px;min-height:44px;padding:5px 16px;font-size:14px}
-#shareBtn{font-size:18px;padding:17px}
+#shareBtn,#zipBtn{font-size:18px;padding:17px}
+.offline-stat{margin:0 0 8px;font-weight:700;color:var(--warn)}
+.offline-stat.ok{color:var(--ok)}
+.mic.off{opacity:.35}
+#updStat{margin:8px 0 10px;font-weight:600}
+#updStat:empty{display:none}
+#bkWarn .row{flex-wrap:wrap}
+#bkWarn .row .btn{margin-top:0}
 .ledger-foot{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin:10px 4px 0;font-size:14px}
 .ledger-foot b{font-size:18px}
 .lsearch{background:#fff;border-radius:var(--radius);padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
@@ -452,7 +459,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 
     <div class="card hidden" id="bkWarn" style="background:var(--warn-bg);color:var(--warn)">
       <p style="margin:0 0 10px;font-weight:600" id="bkWarnMsg"></p>
-      <button type="button" class="btn small" id="bkWarnBtn">バックアップを送る</button>
+      <div class="row"><button type="button" class="btn small" id="bkWarnUsb">USBに保存</button><button type="button" class="btn small sub" id="bkWarnBtn">バックアップを送る</button></div>
     </div>
 
     <!-- 入力欄（日付は上の日付バーの日付）。並びは設定の「入力のしかた」で切り替える（applyInputMode）：
@@ -557,9 +564,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     </div>
     <div class="card">
       <h2>事務所への受け渡し<span class="muted" id="exportMonth" style="font-weight:400;margin-left:8px"></span></h2>
-      <p class="muted" style="margin-top:-4px">「事務所へ送る」を押して Gmail（またはメール・LINE）を選ぶと、ファイルが添付された状態で送れます。<b>JDLへそのまま取り込めるファイルが入っています。</b>全データのバックアップも一緒に添付されます（月1回これを送れば、バックアップも済みます）。送ってもデータは消えません。</p>
+      <p style="margin:-4px 0 6px">USBメモリを差して、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。中身は事務所でそのまま使えます。</p>
+      <p class="muted" style="margin:0 0 10px">JDL取込用の仕訳CSV・帳簿CSV・データJSON・全データのバックアップを1つのファイル（ZIP）にまとめて保存します。ネットは要りません。保存するとバックアップも済みます（月1回これで大丈夫です）。保存してもデータは消えません。</p>
       <div class="warnline hidden" id="jdlNote"></div>
-      <button class="btn" id="shareBtn">事務所へ送る（メール・LINEなど）</button>
+      <button class="btn" id="zipBtn">今月分をまとめて保存（USBメモリ用）</button>
+      <p class="muted" style="margin:14px 0 6px">ネットにつながっているときは、「事務所へ送る」を押して Gmail（またはメール・LINE）を選ぶと、同じファイルが添付された状態で送れます（バックアップも済みます）。</p>
+      <button class="btn sub" id="shareBtn">事務所へ送る（メール・LINEなど）</button>
       <div class="mailline hidden" id="mailLine"></div>
       <p class="muted" style="margin:14px 0 6px">ファイルを個別に保存して添付するときは、下のボタンを使います（1ボタン1ファイル）。</p>
       <button class="btn sub" id="exportJdlBtn">JDL取込用 仕訳CSVを書き出す</button>
@@ -578,6 +588,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <p style="margin:0" id="setRoleInfo"></p>
       <p class="muted" style="margin:6px 0 0">このタブレットはこの役割専用です。もう一方の役割は別のタブレットで使います。</p>
       <button class="btn sub" id="openWizard" style="margin-top:12px">はじめの設定をやり直す</button>
+    </div>
+
+    <div class="card" id="offlineCard">
+      <h2>ネットなしで使う</h2>
+      <p class="offline-stat" data-offline role="status"></p>
+      <p class="muted" style="margin:0">最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはネットがなくても使えます（ホーム画面のアイコンから開きます）。月末のデータはUSBメモリで事務所へ渡します。更新は、たまにネットにつないだときに、下の「バージョン」の「更新を確認する」を押します。</p>
     </div>
 
     <div class="card">
@@ -645,10 +661,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 
     <div class="card">
       <h2>バックアップと復元</h2>
-      <p class="muted" style="margin-top:-4px">このタブレットの全記録と設定を1つのファイルにします（この端末にもう一方の役割のデータがあれば、それも一緒に入ります）。月表示の「事務所へ送る」にも自動で添付されるので、月に1回それを送ればバックアップも済みます。タブレットを変えたときやデータが消えたときに、このファイルで戻せます。タブレットを替える前にも必ず送ってください。</p>
+      <p class="muted" style="margin-top:-4px">このタブレットの全記録と設定を1つのファイルにします（この端末にもう一方の役割のデータがあれば、それも一緒に入ります）。月表示の「今月分をまとめて保存」「事務所へ送る」にも自動で入るので、月に1回それをUSBに保存する（または送る）とバックアップも済みます。タブレットを変えたときやデータが消えたときに、このファイルで戻せます。タブレットを替える前にも必ず送ってください。</p>
       <p class="bkline" id="bkLine"></p>
       <p class="muted" id="persistLine" style="margin:-4px 0 10px"></p>
-      <button class="btn" id="backupShareBtn">バックアップを送る（Gmailなど）</button>
+      <button class="btn" id="backupUsbBtn">バックアップをUSBに保存</button>
+      <p class="muted" style="margin:6px 0 10px">USBメモリを差して、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。ネットは要りません。</p>
+      <button class="btn sub" id="backupShareBtn">バックアップを送る（Gmailなど）</button>
       <button class="btn sub" id="backupBtn">バックアップを書き出す（JSON）</button>
       <button class="btn danger" id="restoreBtn">バックアップから復元する</button>
       <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
@@ -670,6 +688,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="card">
       <h2>事務所向け</h2>
       <p class="muted" style="margin-top:-4px">ふだんは使いません。事務所の案内に従って操作します。</p>
+      <p class="offline-stat" data-offline></p>
       <p style="margin:0 0 6px" id="shopCodeNow"></p>
       <label class="f" for="stShopCode">商号コード（事務所が入れます）</label>
       <div class="row"><input class="in num" id="stShopCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="数字" style="flex:1"><button type="button" class="btn small" id="saveShopCode">保存</button></div>
@@ -692,7 +711,10 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 
     <div class="card">
       <h2>バージョン</h2>
-      <p style="margin:0 0 8px">現在のバージョン：<b id="verNow"></b></p>
+      <p style="margin:0 0 8px">今の版：<b id="verNow"></b></p>
+      <button class="btn sub" id="updCheck" type="button">更新を確認する</button>
+      <p id="updStat" role="status" aria-live="polite"></p>
+      <p class="muted" style="margin:6px 0 10px">ネットにつないでから押します。新しい版があれば、画面の上に「新しい版があります［開き直す］」が出ます。記録は消えません。</p>
       <ul class="muted" id="verHist" style="padding-left:20px;margin:0"></ul>
     </div>
   </section>
@@ -853,6 +875,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <div class="amt-wrap"><input class="in num" id="wzFloat" inputmode="numeric" maxlength="15" autocomplete="off" aria-label="基準額（円）"><span>円</span></div>
     </div>
     <p class="muted hidden" id="wzHowto" style="margin:14px 0 0"></p>
+    <p class="offline-stat hidden" id="wzOffline" data-offline style="margin:10px 0 0"></p>
     <div class="wz-nav">
       <button type="button" class="btn sub" id="wzBack">戻る</button>
       <button type="button" class="btn" id="wzNext">次へ</button>
@@ -907,8 +930,9 @@ var EXPORT_FORMAT = 'choubo-export';
 var BACKUP_FORMAT = 'choubo-backup';
 /* 復元で受け付けるバックアップの format（新形式と、旧版の「<コード>-suitocho-backup」） */
 function isBackupFormat(f){ return typeof f === 'string' && (f === BACKUP_FORMAT || /-suitocho-backup$/.test(f)); }
-var APP_VERSION = '3.0';
+var APP_VERSION = '3.1';
 var APP_HISTORY = [
+  ['3.1', 'オフライン前提の使い方に：今月分をまとめてUSB保存、オフライン準備の表示、更新を確認するボタン、オフライン時の音声入力の案内'],
   ['3.0', '全般テストによる改善（開いたまま日付が変わったら今日へ移る、設定が壊れた保存データでも記録を残す、令和より前の日付は入れられないように、小さいボタンを押しやすく、確認画面が隠れないように）'],
   ['2.9', '二重HTML・不要記述の整理、端末時計ズレ・修正シート新規保存の二度押し対策、使い方の案内を追加'],
   ['2.8', '同じ内容の確認は、直前（1分以内）に保存したときだけ出すように'],
@@ -1480,10 +1504,10 @@ function backupNudge(state, now){
     var first = Infinity;
     state.entries.forEach(function(e){ var c = e.createdAt || 0; if (c < first) first = c; });
     if (now.getTime() - first < 7 * 86400000) return '';
-    return 'まだバックアップを取っていません。スマホの故障や機種変更でデータが消えないよう、バックアップを送ってください。';
+    return 'まだバックアップを取っていません。スマホの故障や機種変更でデータが消えないよう、月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
   }
   if (!b.stale) return '';
-  return '前回のバックアップから ' + b.days + ' 日たっています（' + b.label + '）。バックアップを送ってください。';
+  return '前回のバックアップから ' + b.days + ' 日たっています（' + b.label + '）。月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
 }
 /* 「事務所へ送る」（共有メニュー）用のファイル名・件名・本文 */
 /* extraLines：本文に足す行（仕訳CSVの照合用の合計など） */
@@ -1606,6 +1630,61 @@ function encodeSjis(str){
   }
   LAST_SJIS_REPLACED = rep;
   return out.slice(0, n);
+}
+
+/* ---- ZIP（USBメモリ用に1ファイルへまとめる。外部ライブラリなし・無圧縮 stored・ファイル名は UTF-8（フラグ bit11）） ---- */
+/* 文字列 → UTF-8 の Uint8Array（Blob に文字列を入れたときと同じバイト列） */
+function utf8Bytes(str){
+  str = String(str == null ? '' : str);
+  var out = [], i, c, c2;
+  for (i = 0; i < str.length; i++){
+    c = str.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length){
+      c2 = str.charCodeAt(i + 1);
+      if (c2 >= 0xDC00 && c2 <= 0xDFFF){ c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; }
+      else c = 65533;
+    } else if (c >= 0xD800 && c <= 0xDFFF) c = 65533;
+    if (c < 0x80) out.push(c);
+    else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+    else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+  }
+  return new Uint8Array(out);
+}
+var CRC_TABLE = null;
+function crc32(u8){
+  if (!CRC_TABLE){
+    CRC_TABLE = new Array(256);
+    for (var n = 0; n < 256; n++){ var c = n; for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); CRC_TABLE[n] = c >>> 0; }
+  }
+  var crc = 0xFFFFFFFF;
+  for (var i = 0; i < u8.length; i++) crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+/* files：[{ name, data }]（data は Uint8Array か文字列＝UTF-8）。d：ファイルの日時（端末の時刻） → ZIP の Uint8Array */
+function buildZip(files, d){
+  var dt = d || new Date(), y = dt.getFullYear();
+  if (y < 1980) y = 1980; if (y > 2107) y = 2107;
+  var dosTime = (dt.getHours() << 11) | (dt.getMinutes() << 5) | (dt.getSeconds() >> 1);
+  var dosDate = ((y - 1980) << 9) | ((dt.getMonth() + 1) << 5) | dt.getDate();
+  var parts = [], central = [], offset = 0;
+  function le(n, bytes){ var a = []; for (var i = 0; i < bytes; i++) a.push((n >>> (8 * i)) & 0xFF); return a; }
+  files.forEach(function(f){
+    var name = utf8Bytes(f.name), data = typeof f.data === 'string' ? utf8Bytes(f.data) : f.data;
+    var crc = crc32(data), size = data.length;
+    var common = [].concat(le(20, 2), le(0x800, 2), le(0, 2), le(dosTime, 2), le(dosDate, 2), le(crc, 4), le(size, 4), le(size, 4), le(name.length, 2), le(0, 2));
+    var local = new Uint8Array([].concat(le(0x04034b50, 4), common));
+    parts.push(local, name, data);
+    central.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), common, le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(offset, 4))), name);
+    offset += local.length + name.length + size;
+  });
+  var cdSize = 0; central.forEach(function(c){ cdSize += c.length; });
+  var end = new Uint8Array([].concat(le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(cdSize, 4), le(offset, 4), le(0, 2)));
+  var all = parts.concat(central, [end]), total = 0;
+  all.forEach(function(p){ total += p.length; });
+  var out = new Uint8Array(total), pos = 0;
+  all.forEach(function(p){ out.set(p, pos); pos += p.length; });
+  return out;
 }
 /* ---- 不具合の連絡・新しい版のお知らせ ---- */
 function bugReportText(o){
@@ -2363,9 +2442,13 @@ function showWizardStep(){
   $('wzNext').textContent = wz.i === wz.steps.length - 1 ? '保存して始める' : '次へ';
   /* 最後のステップで、記録の入れ方をひとこと */
   $('wzHowto').classList.toggle('hidden', wz.i !== wz.steps.length - 1);
-  $('wzHowto').textContent = memoMode()
+  var last = wz.i === wz.steps.length - 1;
+  $('wzHowto').textContent = (memoMode()
     ? '記録のしかた：金額を入れて、摘要（何の出入りか）を選ぶと、入金・出金と相手科目が自動で決まります。'
-    : '記録のしかた：入金・出金、金額、相手科目の順に選んで保存します。';
+    : '記録のしかた：入金・出金、金額、相手科目の順に選んで保存します。') +
+    '月末は「月表示」の「今月分をまとめて保存」でUSBメモリに保存して事務所へ渡します。ネットがないときの声の入力は、入力欄をタップしてキーボードのマイクを使います。';
+  $('wzOffline').classList.toggle('hidden', !last || !offlineState);
+  renderOffline();
   $('wizard').querySelector('.sheet').scrollTop = 0;
   /* タブレットでは自動でキーボードを出さない（金額・メールの欄だけ、タップで入力） */
   if (cur === 'date') try { $('wzNext').focus({ preventScroll: true }); } catch(e){}
@@ -3031,12 +3114,33 @@ function clearMemoDict(){
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var voice = { rec: null, id: null, finalText: '', err: '' };
 function micBtns(){ return document.querySelectorAll('button.mic[data-voice]'); }
+/* ネットがないとき：アプリ内のマイク（Web Speech）は使えないことが多いので、ボタンを薄くして、押したらキーボードのマイクを案内する */
+var VOICE_OFFLINE_MSG = 'ネットがないときは、この入力欄をタップしてキーボードのマイクを使ってください（iPad は端末内で文字にできます。Android は Gboard の日本語オフライン音声を入れておくと使えます）';
+var VOICE_OFFLINE_AMT = 'ネットがないときは、アプリのマイクで金額を入れられません。テンキーで入れてください（摘要・取引先の欄は、タップしてキーボードのマイクを使えます）';
+function isOffline(){ return navigator.onLine === false; }
+function renderMicOnline(){
+  var off = isOffline();
+  Array.prototype.forEach.call(micBtns(), function(b){
+    b.classList.toggle('off', off);
+    b.setAttribute('aria-label', off ? '声で入力（ネットがないときの案内）' : '声で入力');
+  });
+}
+function voiceOfflineHelp(id){
+  var amt = id === 'qAmount' || id === 'fAmount';
+  infoDlg(amt ? VOICE_OFFLINE_AMT : VOICE_OFFLINE_MSG).then(function(){
+    var el = $(id);
+    if (!amt && el && !el.disabled) try { el.focus(); } catch(e){}
+  });
+}
 function setupVoice(){
   Array.prototype.forEach.call(micBtns(), function(b){
     b.classList.toggle('hidden', !SR);
     b.addEventListener('mousedown', function(ev){ ev.preventDefault(); });
     b.addEventListener('click', function(){ onMic(b.getAttribute('data-voice')); });
   });
+  renderMicOnline();
+  window.addEventListener('online', renderMicOnline);
+  window.addEventListener('offline', function(){ renderMicOnline(); if (voice.rec) stopVoice(); });
 }
 function voiceUi(id, on, text){
   Array.prototype.forEach.call(micBtns(), function(b){
@@ -3055,6 +3159,7 @@ function stopVoice(){
 }
 function onMic(id){
   if (!SR) return;
+  if (isOffline() && !voice.rec){ voiceOfflineHelp(id); return; }
   if (voice.rec){ var same = voice.id === id; if (same){ try { voice.rec.stop(); } catch(e){ stopVoice(); } return; } stopVoice(); }
   if (state.settings.voiceOk){ startVoice(id); return; }
   confirmDlg('声で入力すると、音声はタブレットの会社（Apple や Google）の仕組みで文字に変換されます。帳簿のデータそのものは送られません。使いますか？', 'はい').then(function(ok){
@@ -3090,6 +3195,7 @@ function startVoice(id){
     voiceUi(id, false);
     if (err === 'not-allowed' || err === 'service-not-allowed'){ toast('マイクが使えません。タブレットの設定でブラウザのマイクを許可するか、キーボードのマイクボタンを使ってください', true); return; }
     if (err === 'aborted') return;
+    if (err === 'network' && !text){ voiceOfflineHelp(id); return; }
     if (!text){ toast(err && err !== 'no-speech' ? '声で入力できませんでした。もう一度押して話してください' : '聞き取れませんでした。もう一度押して話してください', true); return; }
     applyVoice(id, text);
   };
@@ -3627,6 +3733,50 @@ function shareToOffice(){
     });
   });
 }
+/* ---------- USBメモリへ保存（ネット不要）：共有メニューが files を扱える端末（iPad など）は共有メニュー（「ファイルに保存」でUSBを選べる）、
+   できなければふつうのダウンロード。保存できたら true で終わる Promise ---------- */
+function saveToUsb(name, bytes, mime){
+  var file = null;
+  try { file = new File([bytes], name, { type: mime }); } catch(e){ file = null; }
+  if (file && canShareFiles([file])){
+    return navigator.share({ files: [file] }).then(function(){ return 'share'; }, function(err){
+      if (err && err.name === 'AbortError') return false;
+      logError('usb share: ' + (err && (err.name + ' ' + err.message)), 0);
+      return dl();
+    });
+  }
+  return dl();
+  function dl(){ return download(name, bytes, mime).then(function(ok){ return ok ? 'download' : false; }); }
+}
+var USB_DL_NOTE = '（ダウンロードのフォルダに入ったときは、USBメモリへ移してください）';
+/* 今月分（仕訳CSV・元帳CSV・データJSON・バックアップ）を1つの ZIP に */
+function monthZip(ym, nowIso){
+  var sf = shareFiles(ym, nowIso);
+  var list = [];
+  if (sf.jp.bytes) list.push({ name: sf.meta.jdlName, data: sf.jp.bytes });
+  list.push({ name: sf.meta.csvName, data: buildJdlCsv(state, ym) });
+  list.push({ name: sf.meta.jsonName, data: JSON.stringify(buildExportJson(state, ym, nowIso), null, 2) });
+  list.push({ name: sf.bk.meta.fileName, data: sf.bk.content });
+  return { name: exportFileBase(role, ym, state.settings.shopCode) + '.zip', bytes: buildZip(list, new Date(nowIso)), sf: sf };
+}
+function saveMonthZip(){
+  var ym = curMonth;
+  withEmptyCheck(ym, function(){
+    var nowIso = new Date().toISOString(), z;
+    try { z = monthZip(ym, nowIso); } catch(e){ logError('zip: ' + (e && e.message), 0); toast('まとめるファイルを作れませんでした。下のボタンで1つずつ保存してください', true); return; }
+    var pre = state.settings.shopCode ? Promise.resolve(true) : confirmDlg('商号コードが未設定です。事務所に確認してください。\nこのまま保存しますか？', '保存する');
+    pre.then(function(go){
+      if (!go) return;
+      saveToUsb(z.name, z.bytes, 'application/zip').then(function(ok){
+        if (!ok) return;
+        markBackupAll(z.sf.bk.roleKeys, nowIso);
+        markSent(ym, nowIso);
+        toast('保存して、送付済み・バックアップ済みにしました（' + warekiYm(ym) + '分）' + (ok === 'download' ? USB_DL_NOTE : ''));
+        if (!z.sf.jp.bytes || z.sf.jp.replaced) setTimeout(function(){ infoDlg(jdlWarnLines(z.sf.jp).join('\n')); }, 300);
+      });
+    });
+  });
+}
 function renderMailLine(){
   var mail = String(state.settings.officeMail || '').trim(), el = $('mailLine');
   el.classList.toggle('hidden', !mail);
@@ -3772,21 +3922,99 @@ function showNewVersion(){
 
 /* ---------- ネットが無くても開ける（Service Worker）。https（と試験用の localhost）だけ。file:// では使わない ---------- */
 function showUpdateBar(){ $('updBar').classList.remove('hidden'); }
+function swEligible(){
+  var host = String(location.hostname || '');
+  return (location.protocol === 'https:' || host === 'localhost') && ('serviceWorker' in navigator) && !!navigator.serviceWorker;
+}
+/* オフライン準備：'na'（この開き方では使えない）・'wait'（準備中）・'ready'（index.html がキャッシュにある） */
+var offlineState = '';
+var OFFLINE_MSG = {
+  ready: '✓ オフラインで使う準備ができました',
+  wait: 'まだ準備中です。ネットにつないだまま、もう一度開いてください',
+  na: 'この開き方ではオフライン準備は使えません（ホーム画面のアイコンから開いてください）'
+};
+function renderOffline(){
+  var msg = OFFLINE_MSG[offlineState] || '';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-offline]'), function(el){
+    el.textContent = msg;
+    el.classList.toggle('ok', offlineState === 'ready');
+  });
+}
+function checkOffline(){
+  try {
+    if (!swEligible() || typeof caches === 'undefined' || !caches.match){ offlineState = 'na'; renderOffline(); return Promise.resolve(offlineState); }
+    var url = new URL('index.html', location.href).href;
+    return caches.match(url, { ignoreSearch: true }).then(function(res){
+      if (offlineState !== 'ready') offlineState = res ? 'ready' : 'wait';
+      renderOffline(); return offlineState;
+    }, function(){ if (!offlineState) offlineState = 'wait'; renderOffline(); return offlineState; });
+  } catch(e){ offlineState = 'na'; renderOffline(); return Promise.resolve(offlineState); }
+}
+/* 更新を確認する：sw.js が変わっていれば新しい SW（入れ替わると帯が出る）。変わっていなければ SW に index.html を取り直してもらう
+   （画面からは CSP で通信できないため、比べるのは SW） */
+var updBusy = false;
+function updStat(msg){ $('updStat').textContent = msg; }
+function askSwCheck(reg){
+  return new Promise(function(resolve){
+    var sw = reg.active || navigator.serviceWorker.controller;
+    if (!sw || typeof MessageChannel === 'undefined'){ resolve('fail'); return; }
+    var ch = new MessageChannel(), done = false;
+    var timer = setTimeout(function(){ if (!done){ done = true; resolve('fail'); } }, 20000);
+    ch.port1.onmessage = function(ev){ if (done) return; done = true; clearTimeout(timer); resolve(ev && ev.data && ev.data.result || 'fail'); };
+    try { sw.postMessage({ type: 'choubo-check' }, [ch.port2]); } catch(e){ done = true; clearTimeout(timer); resolve('fail'); }
+  });
+}
+function checkUpdate(){
+  if (updBusy) return;
+  if (!swEligible()){ updStat('この開き方では更新を確認できません（ホーム画面のアイコンから開いてください）'); return; }
+  if (navigator.onLine === false){ updStat('ネットにつながっていません。つないでから押してください'); return; }
+  updBusy = true; $('updCheck').disabled = true;
+  updStat('確認しています…');
+  var fin = function(msg, bar){ updBusy = false; $('updCheck').disabled = false; updStat(msg); if (bar) showUpdateBar(); };
+  var NEW_MSG = '新しい版があります。画面の上の「開き直す」を押してください';
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if (!reg){ fin(OFFLINE_MSG.wait); return; }
+    return reg.update().then(function(){
+      var nw = reg.installing || reg.waiting;
+      if (nw){
+        /* 新しい SW：入れ替わったら帯を出す（入れ替わりの通知でも出る） */
+        return new Promise(function(resolve){
+          var t = setTimeout(resolve, 20000);
+          var onState = function(){ if (nw.state === 'activated' || nw.state === 'redundant'){ clearTimeout(t); resolve(); } };
+          nw.addEventListener('statechange', onState); onState();
+        }).then(function(){ fin(NEW_MSG, true); });
+      }
+      return askSwCheck(reg).then(function(r){
+        if (r === 'updated') fin(NEW_MSG, true);
+        else if (r === 'same') fin('最新です（v' + APP_VERSION + '）');
+        else fin('確認できませんでした。ネットにつながっているか確かめて、もう一度押してください');
+      });
+    });
+  }).catch(function(e){
+    logError('update check: ' + (e && e.message), 0);
+    fin('確認できませんでした。ネットにつながっているか確かめて、もう一度押してください');
+  });
+}
 function setupSW(){
   try {
-    var host = String(location.hostname || '');
-    if (!(location.protocol === 'https:' || host === 'localhost')) return;
-    if (!('serviceWorker' in navigator) || !navigator.serviceWorker) return;
+    if (!swEligible()){ offlineState = 'na'; renderOffline(); return; }
     var sw = navigator.serviceWorker, hadCtrl = !!sw.controller;
-    sw.onmessage = function(ev){ if (ev && ev.data && ev.data.type === 'choubo-updated') showUpdateBar(); };
-    sw.addEventListener('controllerchange', function(){ if (hadCtrl) showUpdateBar(); hadCtrl = true; });
-    sw.register('./sw.js').catch(function(e){ logError('sw register: ' + (e && e.message), 0); });
-  } catch(e){}
+    sw.onmessage = function(ev){
+      var t = ev && ev.data && ev.data.type;
+      if (t === 'choubo-updated') showUpdateBar();
+      else if (t === 'choubo-cached'){ offlineState = 'ready'; renderOffline(); }
+    };
+    sw.addEventListener('controllerchange', function(){ if (hadCtrl) showUpdateBar(); hadCtrl = true; checkOffline(); });
+    offlineState = 'wait'; renderOffline();
+    checkOffline();
+    sw.register('./sw.js').then(function(){ return sw.ready; }).then(function(){ checkOffline(); })
+      .catch(function(e){ logError('sw register: ' + (e && e.message), 0); });
+  } catch(e){ offlineState = 'na'; renderOffline(); }
 }
 
 /* 使い方：このタブレットの役割でやることだけを表示 */
 var HELP_COMMON = [
-  'マイクの形のボタンを押して話すと、取引先・摘要・金額を声で入れられます（対応しているブラウザのみ）。',
+  'マイクの形のボタンを押して話すと、取引先・摘要・金額を声で入れられます（対応しているブラウザで、ネットがあるとき）。ネットがないときは、入力欄をタップしてキーボードのマイクを使います（iPad は端末内で文字にできます。Android は Gboard の日本語オフライン音声を入れておくと使えます）。',
   { memo: '「今日」画面の上で日付を選び、金額（テンキー）→ 摘要（何の出入りか）の順に入れ、「保存する」を押します。テンキーの「次へ ▼」で摘要へ進みます。摘要の候補を押すと、入金・出金と相手科目が自動で決まります（違っていれば押して変えられます）。候補にない摘要は、入れたあとで入金・出金と相手科目を選びます。取引先は「＋取引先を入れる」から入れられます（任意）。続けて次の記録を入れられます。',
     acct: '「今日」画面の上で日付を選び、入金／出金 → 金額（テンキー）→ 相手科目 → 取引先・摘要の順に入れ、「保存する」を押します。テンキーの「次へ ▼」で相手科目へ進みます。続けて次の記録を入れられます。' },
   '複数のレシートをまとめるときは、テンキー上の「＋」「−」「×」「＝」で計算できます。きまった支払いは「☆ 今の入力内容を『定型』に登録する」で登録すると、1タップで呼び出せます。',
@@ -3796,19 +4024,23 @@ var HELP = {
   '112': {
     lead: 'このタブレットは「小口現金用」（お店のレジ）です。',
     steps: [
+      '<b>ネットは最初だけ</b>：最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはホーム画面のアイコンから開けば、ネットがなくても使えます（設定に「✓ オフラインで使う準備ができました」と出ていれば大丈夫です）。',
       '<b>入力</b>：レジのお金が出入りしたら、そのつど記録します。',
       '<b>毎日締める</b>：1日の終わりに「今日」画面の「本日を締める」を押します。基準額（78,000円など）より多い分は「小口から現金へ」の行が自動で入るので、その金額をレジから出してオーナー用の現金へ移します。足りないときは不足額が出るだけです（数え間違いや記録もれを確認してください）。',
-      '<b>月末に送る</b>：「月表示」の「事務所へ送る」を押して、Gmail などで事務所へ送ります（JDL取込用の仕訳・帳簿ファイル・データ・バックアップが添付されます）。',
-      '<b>月に1回バックアップ</b>：月末の「事務所へ送る」でバックアップも一緒に送られます。今日画面に「バックアップを送ってください」と出たら、そのボタンで送ります。'
+      '<b>月末にUSBで渡す</b>：USBメモリを差して、「月表示」の「今月分をまとめて保存（USBメモリ用）」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。JDL取込用の仕訳・帳簿ファイル・データ・バックアップが1つのファイルに入るので、そのUSBメモリを事務所へ渡します。ネットにつながっていれば「事務所へ送る」で Gmail などで送ることもできます。',
+      '<b>月に1回バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。今日画面に注意が出たら、「USBに保存」（または「バックアップを送る」）を押します。',
+      '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に「開き直す」が出ます（記録は消えません）。'
     ]
   },
   '111': {
     lead: 'このタブレットは「オーナー用」（111 現金）です。',
     steps: [
+      '<b>ネットは最初だけ</b>：最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはホーム画面のアイコンから開けば、ネットがなくても使えます（設定に「✓ オフラインで使う準備ができました」と出ていれば大丈夫です）。',
       '<b>入力</b>：オーナー用の現金が出入りしたら、そのつど記録します。',
       '<b>レジから受取</b>：小口現金用のタブレットで締めたときの「小口から現金へ」の金額を受け取ったら、「今日」画面の「レジから受取」を押して、その金額を入れます。',
-      '<b>月末に送る</b>：「月表示」の「事務所へ送る」を押して、Gmail などで事務所へ送ります（JDL取込用の仕訳・帳簿ファイル・データ・バックアップが添付されます）。',
-      '<b>月に1回バックアップ</b>：月末の「事務所へ送る」でバックアップも一緒に送られます。今日画面に「バックアップを送ってください」と出たら、そのボタンで送ります。'
+      '<b>月末にUSBで渡す</b>：USBメモリを差して、「月表示」の「今月分をまとめて保存（USBメモリ用）」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。JDL取込用の仕訳・帳簿ファイル・データ・バックアップが1つのファイルに入るので、そのUSBメモリを事務所へ渡します。ネットにつながっていれば「事務所へ送る」で Gmail などで送ることもできます。',
+      '<b>月に1回バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。今日画面に注意が出たら、「USBに保存」（または「バックアップを送る」）を押します。',
+      '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に「開き直す」が出ます（記録は消えません）。'
     ]
   }
 };
@@ -3928,6 +4160,15 @@ function shareBackup(){
   }, function(err){
     if (err && err.name === 'AbortError') return;
     toast('共有できませんでした。下の「バックアップを書き出す」でファイルを保存して添付してください', true);
+  });
+}
+function saveBackupUsb(){
+  var d = new Date(), nowIso = d.toISOString();
+  var bk = backupPack(d, nowIso);
+  saveToUsb(bk.meta.fileName, bk.content, 'application/json').then(function(ok){
+    if (!ok) return;
+    markBackupAll(bk.roleKeys, nowIso);
+    toast('バックアップを保存しました' + (ok === 'download' ? USB_DL_NOTE : ''));
   });
 }
 var MAX_BACKUP_BYTES = 30 * 1024 * 1024;
@@ -4088,6 +4329,7 @@ function bind(){
     curDate = tr.getAttribute('data-date'); setTab('today');
   };
   $('shareBtn').onclick = shareToOffice;
+  $('zipBtn').onclick = saveMonthZip;
   $('exportJdlBtn').onclick = exportJdl;
   $('trashList').onclick = function(ev){ var b = ev.target.closest('button[data-ti]'); if (b) restoreTrash(+b.getAttribute('data-ti')); };
   $('saveShopCode').onclick = saveShopCode;
@@ -4203,6 +4445,9 @@ function bind(){
   $('backupBtn').onclick = function(){ doBackup(); };
   $('backupShareBtn').onclick = shareBackup;
   $('bkWarnBtn').onclick = shareBackup;
+  $('bkWarnUsb').onclick = saveBackupUsb;
+  $('backupUsbBtn').onclick = saveBackupUsb;
+  $('updCheck').onclick = checkUpdate;
   $('restoreBtn').onclick = function(){ $('restoreFile').value = ''; $('restoreFile').click(); };
   $('restoreFile').onchange = function(){ if (this.files && this.files[0]) doRestoreFile(this.files[0]); };
 

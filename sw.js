@@ -1,8 +1,10 @@
 /* きょうの帳簿：ネットが無くても開けるための Service Worker
    - 同じフォルダの index.html だけを扱う（ほかのリクエストには触らない）
    - キャッシュにあればすぐ返し（cache-first）、裏で新しい版を取りに行って、中身が変わっていればキャッシュを差し替えて画面に知らせる
-     （stale-while-revalidate）。記録データは localStorage にあり、ここでは一切扱わない */
-var VERSION = '3.0';
+     （stale-while-revalidate）。記録データは localStorage にあり、ここでは一切扱わない
+   - キャッシュできたら画面に「choubo-cached」を送る（設定の「オフラインで使う準備ができました」）
+   - 画面の「更新を確認する」からの「choubo-check」で index.html を取り直して比べ、結果を返す（画面は CSP で通信しないため） */
+var VERSION = '3.1';
 var CACHE_PREFIX = 'kyou-no-choubo-';
 var CACHE = CACHE_PREFIX + 'v' + VERSION;
 var PAGE = new URL('index.html', self.registration.scope).href;
@@ -11,7 +13,7 @@ var ROOT = self.registration.scope;
 self.addEventListener('install', function(ev){
   ev.waitUntil(
     caches.open(CACHE).then(function(c){
-      return fetch(PAGE, { cache: 'no-cache' }).then(function(res){ if (res.ok) return c.put(PAGE, res); });
+      return fetch(PAGE, { cache: 'no-cache' }).then(function(res){ if (res.ok) return c.put(PAGE, res).then(cachedNote); });
     }).catch(function(){}).then(function(){ return self.skipWaiting(); })
   );
 });
@@ -47,17 +49,41 @@ function notify(clientId){
   return send();
 }
 
+/* キャッシュできた（オフラインで開ける）ことを、まだこの SW の管理下にない画面も含めて知らせる */
+function cachedNote(){
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list){
+    list.forEach(function(c){ c.postMessage({ type: 'choubo-cached', version: VERSION }); });
+  }).catch(function(){});
+}
+
 /* oldCopy は画面へ返す前に複製しておいたキャッシュの中身（返したあとでは読めないため） */
+/* 結果：'updated'（中身が変わった）・'same'（同じ）・'fail'（取れなかった）。初めてキャッシュしたときは 'same' */
 function revalidate(cache, oldCopy, clientId){
   return fetch(PAGE, { cache: 'no-cache' }).then(function(res){
-    if (!res || !res.ok) return;
+    if (!res || !res.ok) return 'fail';
     var copy = res.clone();
     return Promise.all([res.text(), oldCopy ? oldCopy.text() : Promise.resolve(null)]).then(function(t){
-      if (t[1] !== null && t[0] === t[1]) return;
-      return cache.put(PAGE, copy).then(function(){ if (t[1] !== null) return notify(clientId); });
+      if (t[1] !== null && t[0] === t[1]) return 'same';
+      return cache.put(PAGE, copy).then(function(){
+        if (t[1] === null) return cachedNote().then(function(){ return 'same'; });
+        return notify(clientId).then(function(){ return 'updated'; });
+      });
     });
-  }).catch(function(){ /* ネットが無いときは何もしない */ });
+  }).catch(function(){ /* ネットが無いときは何もしない */ return 'fail'; });
 }
+
+/* 画面の「更新を確認する」：index.html を取り直して比べ、MessageChannel で結果を返す */
+self.addEventListener('message', function(ev){
+  var d = ev.data;
+  if (!d || d.type !== 'choubo-check') return;
+  var port = ev.ports && ev.ports[0];
+  var job = caches.open(CACHE).then(function(cache){
+    return cache.match(PAGE).then(function(cached){ return revalidate(cache, cached || null, null); });
+  }).catch(function(){ return 'fail'; }).then(function(r){
+    if (port) port.postMessage({ type: 'choubo-check-result', result: r, version: VERSION });
+  });
+  if (ev.waitUntil) ev.waitUntil(job);
+});
 
 self.addEventListener('fetch', function(ev){
   var req = ev.request;
