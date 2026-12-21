@@ -4,7 +4,7 @@
      （stale-while-revalidate）。記録データは localStorage にあり、ここでは一切扱わない
    - キャッシュできたら画面に「choubo-cached」を送る（設定の「オフラインで使う準備ができました」）
    - 画面の「更新を確認する」からの「choubo-check」で index.html を取り直して比べ、結果を返す（画面は CSP で通信しないため） */
-var VERSION = '3.1';
+var VERSION = '3.2';
 var CACHE_PREFIX = 'kyou-no-choubo-';
 var CACHE = CACHE_PREFIX + 'v' + VERSION;
 var PAGE = new URL('index.html', self.registration.scope).href;

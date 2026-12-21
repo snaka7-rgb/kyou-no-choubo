@@ -239,7 +239,8 @@ input.in.memo-big{font-size:20px;padding:14px 12px}
 /* 相手科目：コード＋科目名の詰めたグリッド（スマホ3列・PC4列） */
 .acgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .acgrid button{display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 6px;border:1.5px solid var(--line);background:#fff;border-radius:8px;font-size:14px;line-height:1.2;text-align:left;min-width:0}
-.acgrid .cd{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:13px;color:var(--role)}
+.acgrid .cd{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:400;font-size:11px;color:var(--sub)}
+.acgrid .nm{font-size:15px;font-weight:600}
 .acgrid .nm{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
 .acgrid button.on{background:var(--role);border-color:var(--role);color:#fff;font-weight:700}
 .acgrid button.on .cd{color:#fff}
@@ -357,6 +358,39 @@ input.in.ls-in::-webkit-search-cancel-button{-webkit-appearance:none;appearance:
 .wz-later{display:block;width:100%;margin-top:12px;border:0;background:transparent;color:var(--sub);min-height:44px;font-size:15px;text-decoration:underline}
 .help-list li{margin-bottom:6px}
 
+/* v3.2 初めての人向けの道しるべ */
+.helpbtn{flex:none;border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;min-height:44px;padding:6px 14px;font-size:15px;font-weight:700;white-space:nowrap}
+.qform label.f,.qform .f,.sheet-grid label.f,.sheet-grid .f{font-size:15px!important;color:var(--ink)!important;font-weight:600}
+.stepno{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:13px;background:#a9a49a;color:#fff;font-weight:700;font-size:14px;margin-right:6px;vertical-align:1px;padding:0 6px}
+.qg.next .stepno,.savebox.next .stepno{background:var(--role)}
+.qg.next > label.f,.qg.next > .f,.qg.next > .plabel label.f{color:var(--role)!important}
+.qg.next > .acbox{outline:2px dashed var(--role);outline-offset:4px;border-radius:10px}
+.fhint{font-weight:400;font-size:13px;color:var(--sub)}
+.guide{background:var(--role-soft);color:var(--role);border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px;margin:0 0 4px}
+.guide.ok{background:var(--role);color:#fff}
+.done-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#e3f3e9;border:2px solid var(--ok);color:#1f5a3b;border-radius:12px;padding:8px 10px 8px 12px;font-weight:700;font-size:16px;margin:0 0 8px}
+.done-banner span{flex:1;min-width:0}
+.done-banner button{border:1px solid var(--ok);background:#fff;color:var(--ok);border-radius:8px;min-height:44px;padding:6px 14px;font-size:15px;font-weight:700}
+.savebox.next #qSave{box-shadow:0 0 0 4px rgba(0,0,0,.12)}
+.btn.link{background:transparent;color:var(--role);border:0;font-size:15px;font-weight:600;text-decoration:underline;min-height:44px;padding:8px}
+.monthend{border:2px solid var(--warn);background:var(--warn-bg)}
+.monthend h2{color:#5a3d00}
+.monthend p{margin:0 0 10px;color:#5a3d00}
+details.fold{background:var(--card);border-radius:var(--radius);margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+details.fold > summary{list-style:none;cursor:pointer;min-height:52px;padding:14px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+details.fold > summary::-webkit-details-marker{display:none}
+details.fold > summary::before{content:'▶';font-size:12px;color:var(--sub);transition:transform .15s}
+details.fold[open] > summary::before{transform:rotate(90deg)}
+details.fold > summary small{font-weight:400;color:var(--sub);font-size:13px}
+details.fold .fold-in{padding:0 10px 4px}
+details.fold .fold-in > .card{box-shadow:none;border:1px solid var(--line)}
+details.office > summary{color:var(--warn)}
+.sec-h{font-size:14px;font-weight:700;color:var(--sub);margin:18px 4px 8px;letter-spacing:.05em}
+.help-sec h3{font-size:17px;color:var(--ink);margin:16px 0 6px}
+.help-sec ol,.help-sec ul{padding-left:22px;margin:0}
+.help-sec li{margin-bottom:8px}
+.term{font-size:13px;color:var(--sub)}
+
 /* print */
 #printArea{display:none}
 /* 新しい版の帯・お知らせ */
@@ -429,6 +463,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
   <div class="wrap">
     <div class="hrow">
       <div class="brand">きょうの帳簿<span class="ver" id="appVer"></span><small id="roleLabel">オーナー用・111 現金</small></div>
+      <button type="button" class="helpbtn" id="helpBtn" aria-haspopup="dialog">？ 使い方</button>
     </div>
     <nav class="tabs" aria-label="画面の切替">
       <button data-tab="today" class="on">今日</button>
@@ -457,6 +492,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <p id="newVerMsg"></p>
     </div>
 
+    <div class="card monthend hidden" id="monthEndCard" role="status">
+      <h2 id="monthEndTitle">先月分をUSBに保存しましょう</h2>
+      <p id="monthEndMsg"></p>
+      <button type="button" class="btn" id="monthEndBtn">先月分を保存する</button>
+    </div>
+
     <div class="card hidden" id="bkWarn" style="background:var(--warn-bg);color:var(--warn)">
       <p style="margin:0 0 10px;font-weight:600" id="bkWarnMsg"></p>
       <div class="row"><button type="button" class="btn small" id="bkWarnUsb">USBに保存</button><button type="button" class="btn small sub" id="bkWarnBtn">バックアップを送る</button></div>
@@ -466,32 +507,34 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
          摘要から選ぶ：金額 → 摘要 → 入金/出金・相手科目（自動） → 取引先（たたむ） → 保存
          科目から選ぶ：区分 → 金額 → 相手科目 → 取引先 → 摘要 → 保存 -->
     <div class="card qform amt-on" id="qForm">
+     <div class="done-banner hidden" id="qDone" role="status" aria-live="polite"><span id="qDoneMsg"></span><button type="button" id="qDoneFix">直す</button></div>
+     <div class="guide" id="qGuide" aria-live="polite"></div>
      <div class="qg hidden" id="qgPreset">
       <div class="preset-box">
-        <div class="preset-head"><span>よく使う定型（押すと入力欄に入ります）</span><button type="button" id="qPresetEdit" aria-label="定型を編集">編集</button></div>
+        <div class="preset-head"><span>よく使う定型（押すと下の欄に入ります）</span><button type="button" id="qPresetEdit" aria-label="定型を編集">編集</button></div>
         <div class="chips" id="qPresets"></div>
       </div>
      </div>
      <div class="qg" id="qgType">
-      <div class="f mm-only" id="qTypeLabel" style="font-size:14px;color:var(--sub);margin:12px 0 6px">入金・出金（摘要から自動で決まります）</div>
+      <div class="f" id="qTypeLabel" style="margin:12px 0 6px">入金か出金か</div>
       <div class="seg tsel" id="qType" role="group" aria-label="入金か出金か">
         <button data-type="in" class="t-in">入金</button>
         <button data-type="out" class="t-out on">出金</button>
       </div>
      </div>
      <div class="qg" id="qgAmt">
-      <label class="f" for="qAmount">金額</label>
+      <label class="f" for="qAmount" id="qAmtLabel">金額</label>
       <div class="amt-wrap"><input class="in num" id="qAmount" readonly inputmode="none" autocomplete="off" placeholder="0"><span>円</span><button type="button" class="mic hidden" data-voice="qAmount" aria-label="声で入力" title="声で入力"><svg class="micico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg></button></div><div class="vstat hidden" id="qAmountV" aria-live="polite"></div><div class="calc-line num hidden" id="qCalcLine" aria-live="polite"></div>
       <div class="keypad" id="qKeypad" role="group" aria-label="金額テンキー（電卓機能つき）">
         <button type="button" data-k="+" class="op" aria-label="足す">＋</button><button type="button" data-k="-" class="op" aria-label="引く">−</button><button type="button" data-k="*" class="op" aria-label="掛ける">×</button><button type="button" data-k="=" class="op eq" aria-label="計算する">＝</button>
         <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="bs" class="fn" aria-label="1文字消す">⌫</button>
         <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="c" class="fn" aria-label="クリア">C</button>
-        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="ok" class="ok" aria-label="次へ（相手科目へ）">次へ ▼</button>
+        <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="ok" class="ok" aria-label="次へ（科目へ）">次へ ▼</button>
         <button type="button" data-k="0">0</button><button type="button" data-k="00" class="k00">00</button>
       </div>
      </div>
      <div class="qg" id="qgAcct">
-      <label class="f" id="qAcctsLabel">相手科目</label>
+      <label class="f" id="qAcctsLabel">何のお金？（科目）</label>
       <div class="altrow" id="qAlt"></div>
       <div class="acbox" id="qAccts" role="group" aria-labelledby="qAcctsLabel"></div>
      </div>
@@ -504,22 +547,22 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       </div>
      </div>
      <div class="qg" id="qgMemo">
-      <div class="plabel"><label class="f" for="qMemo" id="qMemoLabel">摘要・内容（任意）</label><button id="qmEdit" type="button" class="hidden" aria-label="摘要の候補を編集">編集</button></div>
+      <div class="plabel"><label class="f" for="qMemo" id="qMemoLabel">内容（任意）</label><button id="qmEdit" type="button" class="hidden" aria-label="摘要の候補を編集">編集</button></div>
       <div class="vrow"><input class="in" id="qMemo" maxlength="100" autocomplete="off"><button type="button" class="mic hidden" data-voice="qMemo" aria-label="声で入力" title="声で入力"><svg class="micico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg></button></div><div class="vstat hidden" id="qMemoV" aria-live="polite"></div>
       <div class="chips" id="qMemos" style="margin-top:8px"></div>
      </div>
-      <div class="savebox" id="qgSave"><button class="btn" id="qSave">保存する</button><button class="btn sub" id="qNextEntry" type="button">▲ 次を入れる（上へ戻る）</button><button type="button" class="addpr-btn" id="qAddPreset">☆ 今の入力内容を「定型」に登録する</button></div>
+      <div class="savebox" id="qgSave"><button class="btn" id="qSave">保存する</button><button class="btn link" id="qNextEntry" type="button">▲ 入力欄のいちばん上へ戻る</button><button type="button" class="addpr-btn" id="qAddPreset">☆ 今の入力内容を「定型」に登録する（毎回同じ支払いに便利）</button></div>
     </div>
 
     <div class="card">
       <div class="sum num">
-        <div><span>前日からの繰越</span><b id="sCarry">0</b></div>
+        <div><span>朝のお金（前日から）</span><b id="sCarry">0</b></div>
         <div><span>記録件数</span><b id="sCount">0件</b></div>
-        <div><span>本日の入金合計</span><b class="c-in" id="sIn">0</b></div>
-        <div><span>本日の出金合計</span><b class="c-out" id="sOut">0</b></div>
-        <div class="bal"><span>差引残高（繰越＋入金−出金）</span><b id="sBal">0</b></div>
+        <div><span>今日入ったお金</span><b class="c-in" id="sIn">0</b></div>
+        <div><span>今日出たお金</span><b class="c-out" id="sOut">0</b></div>
+        <div class="bal"><span>今あるはずのお金（朝のお金＋入った−出た）</span><b id="sBal">0</b></div>
       </div>
-      <div id="beforeStartWarn" class="warnline hidden">この日は残高の起点（設定の「開始日」または前月繰越の指定）より前のため、残高の計算に含まれません。</div>
+      <div id="beforeStartWarn" class="warnline hidden">この日は使い始めた日より前なので、残高の計算に入りません（日付を確かめてください）。</div>
     </div>
 
     <div class="card closebox hidden" id="closeBox"></div>
@@ -531,7 +574,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     </div>
 
     <div class="card">
-      <h2>この日の記録</h2>
+      <h2>この日の記録 <span class="fhint">（押すと直したり消したりできます）</span></h2>
       <ul class="list" id="dayList"></ul>
     </div>
   </section>
@@ -546,11 +589,11 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="card">
       <div style="margin-bottom:10px" id="sentLine"></div>
       <div class="sum num">
-        <div><span>月初の繰越<span class="hand-badge hidden" id="mCarryBadge">手入力</span></span><b id="mCarry">0</b><button type="button" class="carry-btn" id="mCarryBtn">前月繰越を入力</button></div>
+        <div><span>月初めのお金（前月繰越）<span class="hand-badge hidden" id="mCarryBadge">手入力</span></span><b id="mCarry">0</b><button type="button" class="carry-btn" id="mCarryBtn">前月繰越を入力</button></div>
         <div><span>記録件数</span><b id="mCount">0件</b></div>
-        <div><span>月の入金合計</span><b class="c-in" id="mIn">0</b></div>
-        <div><span>月の出金合計</span><b class="c-out" id="mOut">0</b></div>
-        <div class="bal"><span>月末残高</span><b id="mEnd">0</b></div>
+        <div><span>この月に入ったお金</span><b class="c-in" id="mIn">0</b></div>
+        <div><span>この月に出たお金</span><b class="c-out" id="mOut">0</b></div>
+        <div class="bal"><span>月末のお金（残高）</span><b id="mEnd">0</b></div>
       </div>
       <div id="mWarn" class="warnline hidden"></div>
     </div>
@@ -565,54 +608,109 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="card">
       <h2>事務所への受け渡し<span class="muted" id="exportMonth" style="font-weight:400;margin-left:8px"></span></h2>
       <p style="margin:-4px 0 6px">USBメモリを差して、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。中身は事務所でそのまま使えます。</p>
-      <p class="muted" style="margin:0 0 10px">JDL取込用の仕訳CSV・帳簿CSV・データJSON・全データのバックアップを1つのファイル（ZIP）にまとめて保存します。ネットは要りません。保存するとバックアップも済みます（月1回これで大丈夫です）。保存してもデータは消えません。</p>
-      <div class="warnline hidden" id="jdlNote"></div>
+      <p class="muted" style="margin:0 0 10px">月に1回、月末（または次の月の初め）に押します。事務所に渡すファイルとバックアップが1つにまとまります。ネットは要りません。保存しても記録は消えません。</p>
       <button class="btn" id="zipBtn">今月分をまとめて保存（USBメモリ用）</button>
-      <p class="muted" style="margin:14px 0 6px">ネットにつながっているときは、「事務所へ送る」を押して Gmail（またはメール・LINE）を選ぶと、同じファイルが添付された状態で送れます（バックアップも済みます）。</p>
+      <p class="bkline small" id="mBkLine"></p>
+      <details class="fold" id="mMore" style="margin:14px 0 0;box-shadow:none;border:1px solid var(--line)">
+        <summary>ほかの渡し方（メールで送る・1つずつ保存・印刷）</summary>
+        <div class="fold-in" style="padding:0 12px 12px">
+      <div class="warnline hidden" id="jdlNote"></div>
+      <p class="muted" style="margin:6px 0 6px">ネットにつながっているときは、「事務所へ送る」を押して Gmail（またはメール・LINE）を選ぶと、同じファイルが添付された状態で送れます（バックアップも済みます）。</p>
       <button class="btn sub" id="shareBtn">事務所へ送る（メール・LINEなど）</button>
       <div class="mailline hidden" id="mailLine"></div>
-      <p class="muted" style="margin:14px 0 6px">ファイルを個別に保存して添付するときは、下のボタンを使います（1ボタン1ファイル）。</p>
-      <button class="btn sub" id="exportJdlBtn">JDL取込用 仕訳CSVを書き出す</button>
+      <p class="muted" style="margin:14px 0 6px">事務所の指示でファイルを1つずつ保存するときに使います（1ボタン1ファイル）。中身は事務所用なので、開いたり直したりせず、そのまま渡してください。</p>
+      <button class="btn sub" id="exportJdlBtn">JDL取込用 仕訳CSVを書き出す（事務所用）</button>
       <button class="btn sub" id="exportCsvBtn">帳簿ファイル（CSV）を書き出す</button>
       <button class="btn sub" id="exportJsonBtn">データファイル（JSON）を書き出す</button>
       <button class="btn sub" id="printBtn">帳簿を印刷／PDF保存</button>
-      <p class="bkline small" id="mBkLine"></p>
-      <p class="muted" style="margin:10px 0 0">帳簿ファイル・データファイルは事務所用の帳簿ファイルです。開いたり直したりせず、そのまま送ってください。<br>印刷／PDF保存：iPhone では印刷画面で共有→「プリント」→ プレビューを2本指で広げる（または共有）と PDF 保存できます。PC では印刷先に「PDFに保存」を選びます。</p>
+      <p class="muted" style="margin:10px 0 0">印刷／PDF保存：iPhone では印刷画面で共有→「プリント」→ プレビューを2本指で広げる（または共有）と PDF 保存できます。PC では印刷先に「PDFに保存」を選びます。</p>
+        </div>
+      </details>
     </div>
   </section>
 
-  <!-- 設定 -->
+  <!-- 設定（v3.2：お店の人が使う設定／事務所向け（折りたたみ）に分ける） -->
   <section id="v-settings" class="hidden">
+    <div class="sec-h">お店の人が使う設定</div>
+    <div class="card">
+      <h2>使い方</h2>
+      <p style="margin:0 0 10px">わからないときは、画面の右上の「？ 使い方」を押すと、毎日やること・月末にやること・困ったときを見られます。データはこのタブレットの中だけに保存され、インターネットには送られません。</p>
+      <button type="button" class="btn sub" id="helpOpen2">使い方を開く</button>
+    </div>
     <div class="card">
       <h2>このタブレットの役割</h2>
       <p style="margin:0" id="setRoleInfo"></p>
       <p class="muted" style="margin:6px 0 0">このタブレットはこの役割専用です。もう一方の役割は別のタブレットで使います。</p>
-      <button class="btn sub" id="openWizard" style="margin-top:12px">はじめの設定をやり直す</button>
     </div>
-
     <div class="card" id="offlineCard">
       <h2>ネットなしで使う</h2>
       <p class="offline-stat" data-offline role="status"></p>
       <p class="muted" style="margin:0">最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはネットがなくても使えます（ホーム画面のアイコンから開きます）。月末のデータはUSBメモリで事務所へ渡します。更新は、たまにネットにつないだときに、下の「バージョン」の「更新を確認する」を押します。</p>
     </div>
-
     <div class="card">
       <h2>入力のしかた</h2>
       <div class="seg mini" id="stInputMode" role="group" aria-label="入力のしかた">
-        <button type="button" data-mode="memo" aria-pressed="false">摘要から選ぶ（おすすめ）</button>
+        <button type="button" data-mode="memo" aria-pressed="false">内容から選ぶ（おすすめ）</button>
         <button type="button" data-mode="acct" aria-pressed="false">科目から選ぶ（今まで）</button>
       </div>
-      <p class="muted" style="margin:10px 0 0">摘要から選ぶ：金額のあとに摘要（何の出入りか）を選ぶと、入金・出金と相手科目が自動で決まります（違っていれば押して変えられます）。<br>科目から選ぶ：今までどおり、入金・出金と相手科目を先に選びます。<br>このタブレットに保存され、記録はどちらでも同じです。</p>
+      <p class="muted" style="margin:10px 0 0">内容から選ぶ（おすすめ）：金額のあとに内容（何に使った／何の売上）を選ぶと、入金・出金と科目が自動で入ります（違っていれば押して変えられます）。<br>科目から選ぶ：入金・出金と科目（何のお金か）を先に選びます。<br>どちらで入れても、記録は同じです。</p>
     </div>
-
     <div class="card">
-      <h2>定型セット（ワンタップ呼び出し）</h2>
+      <h2>定型（毎回同じ支払いをワンタップで）</h2>
       <p class="muted" style="margin-top:-4px">きまった金額や毎回の支払先を登録しておくと、「今日」画面の上から1タップで入力欄にセットできます。金額を0円（空欄）にすると、呼び出したときに金額だけテンキーで入れられます。「今日」画面で入力してから「☆ 今の入力内容を『定型』に登録する」を押すと追加できます。</p>
       <div id="presetEditor"></div>
     </div>
-
+    <div class="card" id="floatCard">
+      <h2>1日の終わりにレジに残しておく金額（基準額）</h2>
+      <p class="muted" style="margin-top:-4px">「今日のレジを締める」を押すと、レジのお金がこの金額より多い分を「小口から現金へ」として自動で記録します。多い分はレジから出して、オーナー用の現金へ移します。足りないときは足りない金額を表示するだけです。</p>
+      <div class="amt-wrap"><input class="in" id="stFloat" inputmode="numeric" maxlength="11" autocomplete="off" aria-label="基準額（円）"><span>円</span></div>
+      <div style="margin-top:12px"><button class="btn" id="saveFloat">基準額を保存</button></div>
+    </div>
     <div class="card">
-      <h2>繰越残高（使い始めの残高）</h2>
+      <h2>よく使う取引先・店名</h2>
+      <p class="muted" style="margin-top:-4px">入力していくと自動で覚えます。ここで登録・並べ替え・削除もできます。（入力画面の候補は、記録で使った回数の多い順・選んだ科目でよく使うものが先に並びます。ここで削除した名前は自動の候補にも出ません。もう一度「新しく登録」すると出るようになります。）</p>
+      <div id="partnerEditor"></div>
+      <button class="btn sub" id="addPartner">＋ 取引先を追加</button>
+    </div>
+    <div class="card">
+      <h2>バックアップ（記録の控え）</h2>
+      <p class="muted" style="margin-top:-4px">タブレットが壊れたときに記録を戻すための控えです。月末の「まとめて保存」で一緒に保存されるので、ふだんはそれで大丈夫です。タブレットを替える前には、ここで保存してください。</p>
+      <p class="bkline" id="bkLine"></p>
+      <p class="muted" id="persistLine" style="margin:-4px 0 10px"></p>
+      <button class="btn" id="backupUsbBtn">バックアップをUSBに保存</button>
+      <p class="muted" style="margin:6px 0 10px">USBメモリを差して、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。ネットは要りません。</p>
+      <button class="btn sub" id="backupShareBtn">バックアップを送る（Gmailなど）</button>
+    </div>
+    <div class="card">
+      <h2>消した記録を戻す（7日間）</h2>
+      <p class="muted" style="margin-top:-4px">削除した記録は7日間ここに残り、「戻す」で元に戻せます。7日を過ぎると自動で消えます（締めの解除で消えた自動の行は入りません）。</p>
+      <ul class="list trash" id="trashList"></ul>
+    </div>
+    <div class="card">
+      <h2>事務所に不具合を伝える</h2>
+      <p class="muted" style="margin-top:-4px">おかしな動きがあったときに押します。アプリのバージョンや端末の情報と、バックアップを事務所へ送ります。</p>
+      <button class="btn sub" id="bugBtn">事務所に不具合を伝える</button>
+    </div>
+    <div class="card">
+      <h2>バージョン</h2>
+      <p style="margin:0 0 8px">今の版：<b id="verNow"></b></p>
+      <button class="btn sub" id="updCheck" type="button">更新を確認する</button>
+      <p id="updStat" role="status" aria-live="polite"></p>
+      <p class="muted" style="margin:6px 0 10px">ネットにつないでから押します。新しい版があれば、画面の上に「新しい版があります［開き直す］」が出ます。記録は消えません。</p>
+      <details class="fold" style="box-shadow:none;border:1px solid var(--line);margin:0"><summary>これまでの変更</summary><div class="fold-in" style="padding:0 12px 10px"><ul class="muted" id="verHist" style="padding-left:20px;margin:0"></ul></div></details>
+    </div>
+
+    <details class="fold office" id="officeArea">
+      <summary>事務所向けの設定 <small>（さわらないでください）</small></summary>
+      <div class="fold-in">
+      <p class="muted" style="margin:0 4px 10px">事務所の案内があるときだけ開きます。まちがえて変えると、帳簿の数字や事務所に渡すファイルが変わることがあります。</p>
+    <div class="card">
+      <h2>はじめの設定をやり直す</h2>
+      <p class="muted" style="margin-top:-4px">使い始める日・朝のお金などを入れ直します。</p>
+      <button class="btn sub" id="openWizard">はじめの設定をやり直す</button>
+    </div>
+    <div class="card">
+      <h2>使い始めの日とお金（開始日・開始残高）</h2>
       <label class="f" for="stOpenDate">開始日（この日の朝の残高を下に入力）</label>
       <input type="date" class="in" id="stOpenDate" min="2019-05-01" max="2099-12-31">
       <label class="f" for="stOpenBal">開始残高（円）</label>
@@ -620,28 +718,18 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <div style="margin-top:12px"><button class="btn" id="saveOpen">繰越残高を保存</button></div>
       <p class="muted" style="margin:10px 0 0">月ごとの前月繰越（月初の残高）は、「帳簿」画面の「期首残高（前月繰越）」の行をタップして直接入れられます（その月から残高を計算し直します）。</p>
     </div>
-
-    <div class="card" id="floatCard">
-      <h2>基準額（1日の終わりにレジに残す金額）</h2>
-      <p class="muted" style="margin-top:-4px">「本日を締める」を押すと、レジの残高がこの金額より多い分を「小口から現金へ」（出金・相手科目 111 現金）として自動で1行追加し、レジをこの金額にします。多い分はレジから出して、オーナー用の現金へ移します。足りないときは不足額を表示するだけで、行は追加しません。</p>
-      <div class="amt-wrap"><input class="in" id="stFloat" inputmode="numeric" maxlength="11" autocomplete="off" aria-label="基準額（円）"><span>円</span></div>
-      <div style="margin-top:12px"><button class="btn" id="saveFloat">基準額を保存</button></div>
-    </div>
-
     <div class="card">
       <h2>事務所のメールアドレス（任意）</h2>
       <p class="muted" style="margin-top:-4px">月表示の「事務所へ送る」の下に宛先として表示し、コピーできるようにします。入力欄から離れると自動で保存されます。</p>
       <input type="email" class="in" id="stOfficeMail" maxlength="254" aria-label="事務所のメールアドレス" autocomplete="off" inputmode="email" placeholder="例：office@example.jp">
     </div>
-
     <div class="card">
       <h2>決算月</h2>
       <p class="muted" style="margin-top:-4px">事務所用の帳簿ファイルに入れる決算日の計算に使います。ふだんは変更不要です（事務所の指示があるときだけ変えてください）。変更は自動で保存されます。</p>
       <select class="in" id="stFiscal" aria-label="決算月"></select>
     </div>
-
     <div class="card">
-      <h2>相手科目</h2>
+      <h2>科目のボタン（相手科目）</h2>
       <p class="muted" style="margin-top:-4px">入力画面に出るボタンです。名前・科目コード（任意）を変更でき、↑↓で並べ替えできます。入力画面では、よく使う科目が自動で前に並びます。変更は自動で保存されます。過去の記録の科目名は変わりません。帳簿・書き出しの科目名は、コードに対応する会計ソフトの科目名で表示されます。</p>
       <div class="seg mini" style="margin-bottom:12px">
         <button data-akind="in" class="on">入金側の科目</button>
@@ -651,43 +739,15 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <div id="acctEditor"></div>
       <button class="btn sub" id="addAcct">＋ 科目を追加</button>
     </div>
-
     <div class="card">
-      <h2>よく使う取引先・店名</h2>
-      <p class="muted" style="margin-top:-4px">入力していくと自動で覚えます。ここで登録・並べ替え・削除もできます。（入力画面の候補は、記録で使った回数の多い順・選んだ相手科目でよく使うものが先に並びます。ここで削除した名前は自動の候補にも出ません。もう一度「新しく登録」すると出るようになります。）</p>
-      <div id="partnerEditor"></div>
-      <button class="btn sub" id="addPartner">＋ 取引先を追加</button>
-    </div>
-
-    <div class="card">
-      <h2>バックアップと復元</h2>
-      <p class="muted" style="margin-top:-4px">このタブレットの全記録と設定を1つのファイルにします（この端末にもう一方の役割のデータがあれば、それも一緒に入ります）。月表示の「今月分をまとめて保存」「事務所へ送る」にも自動で入るので、月に1回それをUSBに保存する（または送る）とバックアップも済みます。タブレットを変えたときやデータが消えたときに、このファイルで戻せます。タブレットを替える前にも必ず送ってください。</p>
-      <p class="bkline" id="bkLine"></p>
-      <p class="muted" id="persistLine" style="margin:-4px 0 10px"></p>
-      <button class="btn" id="backupUsbBtn">バックアップをUSBに保存</button>
-      <p class="muted" style="margin:6px 0 10px">USBメモリを差して、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。ネットは要りません。</p>
-      <button class="btn sub" id="backupShareBtn">バックアップを送る（Gmailなど）</button>
+      <h2>バックアップの書き出し・復元</h2>
+      <p class="muted" style="margin-top:-4px">タブレットを替えたときやデータが消えたときに、バックアップのファイルから記録を戻します。復元すると、このタブレットの今の記録は置き換わります。</p>
       <button class="btn sub" id="backupBtn">バックアップを書き出す（JSON）</button>
       <button class="btn danger" id="restoreBtn">バックアップから復元する</button>
       <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
     </div>
-
     <div class="card">
-      <h2>使い方</h2>
-      <p style="margin:0 0 8px" id="helpLead"></p>
-      <ol class="muted help-list" id="helpList" style="padding-left:20px;margin:0"></ol>
-      <p class="muted" style="margin:10px 0 0">データはこのタブレットの中だけに保存され、インターネットには送られません。もう一方の役割のデータは、そちらのタブレットにあります。</p>
-    </div>
-
-    <div class="card">
-      <h2>消した記録（7日間）</h2>
-      <p class="muted" style="margin-top:-4px">削除した記録は7日間ここに残り、「戻す」で元に戻せます。7日を過ぎると自動で消えます（締めの解除で消えた自動の行は入りません）。</p>
-      <ul class="list trash" id="trashList"></ul>
-    </div>
-
-    <div class="card">
-      <h2>事務所向け</h2>
-      <p class="muted" style="margin-top:-4px">ふだんは使いません。事務所の案内に従って操作します。</p>
+      <h2>商号コード・役割・過去の帳簿</h2>
       <p class="offline-stat" data-offline></p>
       <p style="margin:0 0 6px" id="shopCodeNow"></p>
       <label class="f" for="stShopCode">商号コード（事務所が入れます）</label>
@@ -702,21 +762,8 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <button class="btn danger hidden" id="memoDictClear">読み込んだ摘要を消す</button>
       <input type="file" id="memoDictFile" accept=".csv,text/csv,text/plain" multiple class="hidden">
     </div>
-
-    <div class="card">
-      <h2>事務所に不具合を伝える</h2>
-      <p class="muted" style="margin-top:-4px">おかしな動きがあったときに押します。アプリのバージョンや端末の情報と、バックアップを事務所へ送ります。</p>
-      <button class="btn sub" id="bugBtn">事務所に不具合を伝える</button>
-    </div>
-
-    <div class="card">
-      <h2>バージョン</h2>
-      <p style="margin:0 0 8px">今の版：<b id="verNow"></b></p>
-      <button class="btn sub" id="updCheck" type="button">更新を確認する</button>
-      <p id="updStat" role="status" aria-live="polite"></p>
-      <p class="muted" style="margin:6px 0 10px">ネットにつないでから押します。新しい版があれば、画面の上に「新しい版があります［開き直す］」が出ます。記録は消えません。</p>
-      <ul class="muted" id="verHist" style="padding-left:20px;margin:0"></ul>
-    </div>
+      </div>
+    </details>
   </section>
 
  </div>
@@ -729,12 +776,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <button id="lNext" aria-label="帳簿の次の月">翌月 ▶</button>
     </div>
     <div class="lhead">
-      <b id="lCash">111 現金</b><span class="muted">出納帳</span><span class="sp"></span>
+      <b id="lCash">111 現金</b><span class="muted">出納帳（会計ソフトと同じ形・事務所用）</span><span class="sp"></span>
       <button class="btn sub small" id="lPrint">印刷／PDF</button>
     </div>
     <div class="lsearch" id="lSearchBox">
       <div class="ls-inwrap">
-        <input type="search" class="in ls-in" id="lQuery" maxlength="60" autocomplete="off" placeholder="摘要・取引先・科目・金額で検索" aria-label="帳簿を検索">
+        <input type="search" class="in ls-in" id="lQuery" maxlength="60" autocomplete="off" placeholder="内容・取引先・科目・金額でさがす" aria-label="帳簿を検索">
         <button type="button" class="ls-clr hidden" id="lQueryClear" aria-label="検索文字を消す">×</button>
       </div>
       <div class="ls-filters">
@@ -754,7 +801,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="ltable-wrap" id="lWrap"></div>
     <div class="ledger-foot num" id="lFoot"></div>
     <div class="warnline hidden" id="lWarn"></div>
-    <p class="muted" style="margin:10px 4px 0">行をタップすると直せます。残高はその日の最後の行にだけ表示します（会計ソフトの帳簿と同じ）。</p>
+    <p class="muted" style="margin:10px 4px 0">行をタップすると直せます。残高はその日の最後の行にだけ表示します（会計ソフトの帳簿と同じ）。「入金」は借方、「出金」は貸方のことです。毎日の確認は「今日」画面で十分です。</p>
   </section>
 </main>
 
@@ -771,7 +818,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <input type="date" class="in" id="fDate" min="2019-05-01" max="2099-12-31">
       </div>
       <div id="fgType">
-      <div class="f" id="fTypeLabel" style="font-size:14px;color:var(--sub);margin:12px 0 6px">区分</div>
+      <div class="f" id="fTypeLabel" style="margin:12px 0 6px">入金か出金か</div>
       <div class="seg tsel" id="fType" role="group" aria-label="入金か出金か">
         <button data-type="in" class="t-in">入金</button>
         <button data-type="out" class="t-out">出金</button>
@@ -784,12 +831,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
           <button type="button" data-k="+" class="op" aria-label="足す">＋</button><button type="button" data-k="-" class="op" aria-label="引く">−</button><button type="button" data-k="*" class="op" aria-label="掛ける">×</button><button type="button" data-k="=" class="op eq" aria-label="計算する">＝</button>
           <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="bs" class="fn" aria-label="1文字消す">⌫</button>
           <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="c" class="fn" aria-label="クリア">C</button>
-          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="ok" class="ok" aria-label="次へ（相手科目へ）">次へ ▼</button>
+          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="ok" class="ok" aria-label="次へ（科目へ）">次へ ▼</button>
           <button type="button" data-k="0">0</button><button type="button" data-k="00" class="k00">00</button>
         </div>
       </div>
       <div id="fgAcct">
-      <label class="f" id="fAcctsLabel">相手科目</label>
+      <label class="f" id="fAcctsLabel">何のお金？（科目）</label>
       <div class="altrow" id="fAlt"></div>
       <div class="acbox" id="fAccts" role="group" aria-labelledby="fAcctsLabel"></div>
       </div>
@@ -802,12 +849,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       </div>
       </div>
       <div id="fgMemo">
-      <div class="plabel"><label class="f" for="fMemo" id="fMemoLabel">摘要・但し書き（任意）</label><button id="mEdit" type="button" class="hidden" aria-label="摘要の候補を編集">編集</button></div>
+      <div class="plabel"><label class="f" for="fMemo" id="fMemoLabel">内容（任意）</label><button id="mEdit" type="button" class="hidden" aria-label="摘要の候補を編集">編集</button></div>
       <div class="vrow"><input class="in" id="fMemo" maxlength="100" autocomplete="off"><button type="button" class="mic hidden" data-voice="fMemo" aria-label="声で入力" title="声で入力"><svg class="micico" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0"/><path d="M12 18.5v3"/><path d="M8.5 21.5h7"/></svg></button></div><div class="vstat hidden" id="fMemoV" aria-live="polite"></div>
       <div class="chips" id="fMemos" style="margin-top:8px"></div>
       </div>
       <div class="savebox" id="fgSave"><button class="btn" id="fSave">保存する</button></div>
-      <button class="btn danger hidden" id="fDelete" style="margin-top:28px">この記録を削除する</button>
+      <button class="btn danger hidden" id="fDelete" style="margin-top:28px">この記録を削除する（7日間は戻せます）</button>
     </div>
   </div>
 </div>
@@ -826,7 +873,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 <!-- 前月繰越の入力 -->
 <div class="overlay dialog-wrap hidden" id="carryBox">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="carryTitle">
-    <h2 id="carryTitle">前月繰越</h2>
+    <h2 id="carryTitle">前月繰越（月初めのお金）</h2>
     <p class="muted" id="carryInfo" style="margin:0 0 4px"></p>
     <label class="f" for="carryAmt" style="margin-top:8px">前月繰越（この月の1日の朝の残高）</label>
     <div class="amt-wrap"><input class="in num" id="carryAmt" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="0"><span>円</span></div>
@@ -860,7 +907,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <input type="date" class="in" id="wzDate" min="2019-05-01" max="2099-12-31" aria-label="使い始める日">
     </div>
     <div class="wz-step" data-step="bal">
-      <h3>② 使い始める日の朝の残高</h3>
+      <h3>② 使い始める日の朝にあるお金</h3>
       <p class="muted" id="wzBalNote"></p>
       <div class="amt-wrap"><input class="in num" id="wzBal" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="0" aria-label="開始残高（円）"><span>円</span></div>
     </div>
@@ -870,8 +917,8 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <input type="email" class="in" id="wzMail" maxlength="254" autocomplete="off" inputmode="email" placeholder="例：office@example.jp" aria-label="事務所のメールアドレス">
     </div>
     <div class="wz-step" data-step="float">
-      <h3>④ 基準額（1日の終わりにレジに残す金額）</h3>
-      <p class="muted">締めると、レジがこの金額より多い分を「小口から現金へ」として記録します。ふつうは 78,000円 のままです。</p>
+      <h3>④ 1日の終わりにレジに残しておく金額（基準額）</h3>
+      <p class="muted">毎日レジを締めると、この金額より多い分は「小口から現金へ」（オーナーへ移すお金）として記録されます。ふつうは 78,000円 のままです。</p>
       <div class="amt-wrap"><input class="in num" id="wzFloat" inputmode="numeric" maxlength="15" autocomplete="off" aria-label="基準額（円）"><span>円</span></div>
     </div>
     <p class="muted hidden" id="wzHowto" style="margin:14px 0 0"></p>
@@ -880,7 +927,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <button type="button" class="btn sub" id="wzBack">戻る</button>
       <button type="button" class="btn" id="wzNext">次へ</button>
     </div>
-    <button type="button" class="wz-later" id="wzLater">あとで設定する（設定画面からいつでも変えられます）</button>
+    <button type="button" class="wz-later" id="wzLater">あとで設定する（事務所に設定してもらう場合）</button>
   </div>
 </div>
 
@@ -917,6 +964,16 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
   </div>
 </div>
 
+<!-- 使い方（v3.2：右上の「？ 使い方」からいつでも） -->
+<div class="overlay hidden" id="helpBox">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet-head"><h2 id="helpTitle">使い方</h2><button id="helpClose" type="button">閉じる</button></div>
+    <p style="margin:0 0 4px;font-weight:600" id="helpLead"></p>
+    <div class="help-sec" id="helpList"></div>
+    <p class="muted" style="margin:14px 0 0">データはこのタブレットの中だけに保存され、インターネットには送られません。もう一方の役割のデータは、そちらのタブレットにあります。</p>
+  </div>
+</div>
+
 <!-- 印刷用（印刷時のみ表示） -->
 <div id="printArea"></div>
 
@@ -930,8 +987,9 @@ var EXPORT_FORMAT = 'choubo-export';
 var BACKUP_FORMAT = 'choubo-backup';
 /* 復元で受け付けるバックアップの format（新形式と、旧版の「<コード>-suitocho-backup」） */
 function isBackupFormat(f){ return typeof f === 'string' && (f === BACKUP_FORMAT || /-suitocho-backup$/.test(f)); }
-var APP_VERSION = '3.1';
+var APP_VERSION = '3.2';
 var APP_HISTORY = [
+  ['3.2', '初めての人でも迷わないように画面と言葉を見直し（今日画面に①②③の順番と「次にやること」、保存後に「✓ 記録しました」、月が変わったら先月分のUSB保存の案内、右上の「？ 使い方」、専門用語を平易に、設定を「お店の人」と「事務所向け」に分けて事務所向けは折りたたみ、エラーの案内を「どうすればいいか」まで）'],
   ['3.1', 'オフライン前提の使い方に：今月分をまとめてUSB保存、オフライン準備の表示、更新を確認するボタン、オフライン時の音声入力の案内'],
   ['3.0', '全般テストによる改善（開いたまま日付が変わったら今日へ移る、設定が壊れた保存データでも記録を残す、令和より前の日付は入れられないように、小さいボタンを押しやすく、確認画面が隠れないように）'],
   ['2.9', '二重HTML・不要記述の整理、端末時計ズレ・修正シート新規保存の二度押し対策、使い方の案内を追加'],
@@ -2444,9 +2502,9 @@ function showWizardStep(){
   $('wzHowto').classList.toggle('hidden', wz.i !== wz.steps.length - 1);
   var last = wz.i === wz.steps.length - 1;
   $('wzHowto').textContent = (memoMode()
-    ? '記録のしかた：金額を入れて、摘要（何の出入りか）を選ぶと、入金・出金と相手科目が自動で決まります。'
-    : '記録のしかた：入金・出金、金額、相手科目の順に選んで保存します。') +
-    '月末は「月表示」の「今月分をまとめて保存」でUSBメモリに保存して事務所へ渡します。ネットがないときの声の入力は、入力欄をタップしてキーボードのマイクを使います。';
+    ? '記録のしかた：① 金額 → ② 内容（候補を押すと、入金・出金と科目が自動で入ります）→「保存する」。'
+    : '記録のしかた：① 入金か出金か → ② 金額 → ③ 何のお金？（科目）→「保存する」。') +
+    '月末は「今日」画面に出る案内（または「月表示」の「今月分をまとめて保存」）でUSBメモリに保存して事務所へ渡します。わからないときは右上の「？ 使い方」を押します。ネットがないときの声の入力は、入力欄をタップしてキーボードのマイクを使います。';
   $('wzOffline').classList.toggle('hidden', !last || !offlineState);
   renderOffline();
   $('wizard').querySelector('.sheet').scrollTop = 0;
@@ -2513,7 +2571,7 @@ function renderToday(){
 
   var ul = $('dayList');
   if (!info.list.length){
-    ul.innerHTML = '<li class="empty" style="display:block">この日の記録はまだありません。<br>' + (memoMode() ? '上の入力欄で金額と摘要を入れて「保存する」を押します。' : '上の入力欄で金額と相手科目を選んで「保存する」を押します。') + '</li>';
+    ul.innerHTML = '<li class="empty" style="display:block">この日の記録はまだありません。<br>' + (memoMode() ? '上の欄で ① 金額 → ② 内容 の順に入れて「保存する」を押します。' : '上の欄で ① 入金か出金か → ② 金額 → ③ 何のお金？（科目） の順に選んで「保存する」を押します。') + '</li>';
   } else {
     var run = info.carry, html = '';
     info.list.forEach(function(e){
@@ -2530,6 +2588,8 @@ function renderToday(){
     ul.innerHTML = html;
   }
   $('receiveBox').classList.toggle('hidden', role !== '111');
+  if (lastSaved){ var ls = state.entries.find(function(x){ return x.id === lastSaved; }); if (!ls || ls.date !== curDate) hideDone(); }
+  renderMonthEnd();
   renderBackupWarn();
   renderCloseBox(info);
   renderQuick();
@@ -2557,7 +2617,7 @@ function renderCloseBox(info){
     if (autoRow) html += '<p style="margin:6px 0 0">小口から現金へ <b>' + fmt(autoRow.amount) + '円</b> 移しました</p>';
     if (c.diff < 0) html += '<p style="margin:6px 0 0">' + bs + 'より <b>' + fmt(-c.diff) + '円</b> 不足</p>';
     if (c.diff > 0) html += '<div class="warnline">締めたあとに記録が増えて、レジが' + bs + 'より ' + fmt(c.diff) + '円 多くなっています。「締めを解除」してから、もう一度締め直してください。</div>';
-    html += '<div style="margin-top:12px;text-align:right"><button class="btn sub small" id="closeBtn">締めを解除…</button></div>';
+    html += '<div style="margin-top:12px;text-align:right"><button class="btn sub small" id="closeBtn">締めを解除する（やり直す）</button></div>';
   } else {
     var r = computeClose(state.entries, state.settings, curDate);
     var b0 = fmt(r.base) + '円';
@@ -2565,11 +2625,12 @@ function renderCloseBox(info){
       r.diff < 0 ? 'レジが <b>' + fmt(-r.diff) + '円</b> 足りません（記録は追加しません）。お金の数え間違いや記録もれがないか確認してください。' :
       'レジはちょうど' + b0 + 'です。';
     box.classList.remove('done');
-    html = '<h2 style="margin-bottom:4px">1日の終わりに締める</h2>' +
-      '<p style="margin:0 0 4px">今のレジの残高 <b>' + fmt(r.before) + '円</b>／基準 ' + b0 + '</p>' +
+    var dn = curDate === today ? '今日' : 'この日';
+    html = '<h2 style="margin-bottom:4px">' + dn + 'のレジを締める <span class="fhint">（1日の終わりに1回）</span></h2>' +
+      '<p style="margin:0 0 4px">今のレジのお金 <b>' + fmt(r.before) + '円</b>／残しておく金額（基準額） ' + b0 + '</p>' +
       '<p class="muted" style="margin:0 0 10px">' + note + '</p>' +
-      '<button class="btn" id="closeBtn">本日を締める' + (r.diff > 0 ? '（' + b0 + 'に合わせる）' : '') + '</button>';
-    if (!info.counted) html += '<div class="warnline">残高の起点（開始日・前月繰越）より前の日は締められません。</div>';
+      '<button class="btn" id="closeBtn">' + dn + 'のレジを締める' + (r.diff > 0 ? '（' + b0 + 'に合わせる）' : '') + '</button>';
+    if (!info.counted) html += '<div class="warnline">使い始めた日より前の日は締められません。日付を確かめてください。</div>';
   }
   box.innerHTML = html;
   $('closeBtn').onclick = function(){ if (closed) doUnclose(); else doClose(); };
@@ -2577,7 +2638,7 @@ function renderCloseBox(info){
 function doClose(){
   var st = state.settings;
   if (state.closed[curDate]) return; /* 二重に締めない */
-  if (!isCounted(st, curDate)){ toast('残高の起点より前の日は締められません', true); return; }
+  if (!isCounted(st, curDate)){ toast('使い始めた日（残高の起点）より前の日は締められません。日付を確かめてください', true); return; }
   var r = computeClose(state.entries, st, curDate);
   state.entries = r.entries;
   state.closed[curDate] = { at: Date.now(), end: r.after, diff: r.after - r.base };
@@ -2692,6 +2753,7 @@ function autoMemo(){
 }
 /* 金額（テンキー＋電卓機能） */
 function renderCalcUi(target, inputId, lineId){
+  if (target === qf) setTimeout(renderGuide, 0); /* 今日画面：金額が変わったら「次にやること」を更新 */
   var expr = target.expr || '', line = $(lineId);
   if (!hasCalcOp(expr)){
     target.amt = expr;
@@ -2747,15 +2809,17 @@ function commitSaveForm(date, amount, partner, data){
     var e = state.entries.find(function(x){ return x.id === form.id; });
     if (e){ touch(e.date); Object.keys(data).forEach(function(k){ e[k] = data[k]; }); if (!form.jdlName) delete e.jdlName; e.updatedAt = Date.now(); }
     toast('直しました');
+    if (e) setTimeout(function(){ showDone(e, '直しました'); }, 0);
   } else {
     data.id = uid(); data.createdAt = Date.now();
     state.entries.push(data);
     var p = partner && st.partners.find(function(x){ return x.name === partner; });
     if (p) p.count = (p.count || 0) + 1;
     toast((form.type === 'in' ? '入金 ' : '出金 ') + fmt(amount) + ' 円を記録しました');
+    setTimeout(function(){ showDone(data); }, 0);
   }
   touch(date);
-  if (!isCounted(st, date)) setTimeout(function(){ toast('残高の起点（開始日・前月繰越）より前の日付です。残高には含まれません', true); }, 2300);
+  if (!isCounted(st, date)) setTimeout(function(){ toast('使い始めた日（残高の起点）より前の日付なので、残高には入りません。日付が合っているか確かめてください', true); }, 2300);
   save(); closeSheet();
   curDate = date; ledgerMonth = ymOf(date); render();
 }
@@ -2766,14 +2830,14 @@ function saveForm(){
   var amount = parseInt(form.amt || '0', 10) || 0;
   if (!date){ toast('日付を選んでください', true); return; }
   if (!validInputDate(date)){ toast('日付が正しくありません（' + DATE_RANGE_MSG + '）', true); return; }
-  if (!form.acctName && tryAutoAcct(SF)){ toast('摘要から相手科目を選びました。よければもう一度「保存する」を押してください'); return; }
+  if (!form.acctName && tryAutoAcct(SF)){ toast('内容から科目を自動で入れました。合っていれば、もう一度「保存する」を押してください'); return; }
   if (!form.acctName){
-    toast('相手科目を選んでください', true);
+    toast('「何のお金？（科目）」がまだです。下のボタンから1つ選んでください', true);
     var ac = $('fAccts'); ac.classList.add('need');
     try { $('fAcctsLabel').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){ $('fAcctsLabel').scrollIntoView(); }
     return;
   }
-  if (!amount){ toast('金額を入れてください', true); setAmtActive(true); return; }
+  if (!amount){ toast('金額がまだです。テンキーで金額を入れてください', true); setAmtActive(true); return; }
   var partner = cleanStr($('fPartner').value, 60).trim();
   var data = { date: date, type: form.type === 'in' ? 'in' : 'out', acctName: form.acctName, acctCode: form.acctCode, partner: partner, amount: Math.min(amount, MAX_AMOUNT), memo: cleanStr($('fMemo').value, 200).trim() };
   if (form.jdlName) data.jdlName = form.jdlName;
@@ -2818,14 +2882,14 @@ function scrollToEl(el, box){
 /* テンキーの「次へ ▼」：金額を確定して相手科目へ */
 function quickNext(){
   if (!commitCalc(qf, 'qAmount', 'qCalcLine')) return;
-  if (!(parseInt(qf.amt || '0', 10) > 0)){ toast('金額を入れてください', true); return; }
+  if (!(parseInt(qf.amt || '0', 10) > 0)){ toast('金額がまだです。テンキーで金額を入れてください', true); return; }
   setQuickActive(false);
   if (memoMode()){ scrollToEl($('qgMemo')); if (isPC()) try { $('qMemo').focus({ preventScroll: true }); } catch(e){} return; }
   scrollToEl($('qAcctsLabel'));
 }
 function sheetNext(){
   if (!commitCalc(form, 'fAmount', 'fCalcLine')) return;
-  if (!(parseInt(form.amt || '0', 10) > 0)){ toast('金額を入れてください', true); return; }
+  if (!(parseInt(form.amt || '0', 10) > 0)){ toast('金額がまだです。テンキーで金額を入れてください', true); return; }
   setAmtActive(false);
   if (memoMode()){ scrollToEl($('fgMemo'), $('sheet').querySelector('.sheet')); if (isPC()) try { $('fMemo').focus({ preventScroll: true }); } catch(e){} return; }
   scrollToEl($('fAcctsLabel'), $('sheet').querySelector('.sheet'));
@@ -2924,7 +2988,7 @@ function bindSugg(c){
     renderMemos(c);
   };
   $(c.pIn).addEventListener('input', function(){ renderPartners(c); c.autoMemo(); renderMemos(c); });
-  $(c.mIn).addEventListener('input', function(){ if (memoMode()) onMemoInput(c); renderMemos(c); });
+  $(c.mIn).addEventListener('input', function(){ if (memoMode()) onMemoInput(c); renderMemos(c); if (c === SQ){ hideDone(); renderGuide(); } });
   $(c.pOpen).onclick = function(){ c.sel.pOpen = true; renderPartnerFold(c); };
   $(c.alt).onclick = function(ev){
     var b = ev.target.closest('button[data-alt]'); if (!b) return;
@@ -2966,8 +3030,8 @@ function renderMemoCands(c){
       esc(m.memo) + '<span class="ca ' + (m.combos[0].type === 'in' ? 'c-in' : 'c-out') + '">' + esc(lab) + '</span></button>';
   });
   if (sel.mEdit && list.length) html += '<div class="muted" style="flex-basis:100%">×を押すと候補から消します（過去の記録はそのまま）。</div>';
-  else if (!list.length && curK && !sel.acctName) html = '<span class="muted">候補にない新しい摘要です。下で入金・出金と相手科目を選んでください（保存すると次から候補に出ます）。</span>';
-  else if (!all.length) html = '<span class="muted">よく使う摘要は、入力していくと自動でここに並びます。</span>';
+  else if (!list.length && curK && !sel.acctName) html = '<span class="muted">候補にない新しい内容です。下の「入金か出金か」と「何のお金？（科目）」を選んでください（次からは候補に出ます）。</span>';
+  else if (!all.length) html = '<span class="muted">よく使う内容は、記録していくと自動でここに並びます。</span>';
   $(c.mBox).innerHTML = html;
 }
 /* 候補を選ぶ：摘要を入れ、その摘要で idx 番目に多い組み合わせの入金/出金・相手科目を選ぶ */
@@ -3001,7 +3065,7 @@ function memoEnter(c, saveFn){
   var ae = document.activeElement; if (ae && ae.blur) ae.blur();
   if (tryAutoAcct(c)) return;
   if (c.sel.acctName){ saveFn(); return; }
-  toast('相手科目を選んでください', true);
+  toast('「何のお金？（科目）」がまだです。下のボタンから1つ選んでください', true);
   $(c.acc).classList.add('need');
   scrollToEl($(c.typeG), c.box ? c.box() : null);
 }
@@ -3010,7 +3074,7 @@ function renderAlt(c){
   var sel = c.sel, el = $(c.alt), html = '';
   var cand = (memoMode() && sel.autoFrom) ? curMemoCands().byKey.get(sel.autoFrom) : null;
   if (cand){
-    html = '<span class="an">摘要「' + esc(cand.memo) + '」から自動で選びました（違っていれば押して変えられます）</span>';
+    html = '<span class="an">内容「' + esc(cand.memo) + '」から自動で入れました（違っていれば押して変えられます）</span>';
     var shown = 0;
     cand.combos.forEach(function(cb, i){
       var r = comboOf(cb, cand.key);
@@ -3037,15 +3101,28 @@ function applyInputMode(){
   $('fGrid').appendChild($('fDelete'));
   $('qForm').classList.toggle('mode-memo', mm);
   $('sheet').classList.toggle('mode-memo', mm);
-  $('qMemoLabel').textContent = mm ? '摘要（何の出入りか）' : '摘要・内容（任意）';
-  $('fMemoLabel').textContent = mm ? '摘要（何の出入りか）' : '摘要・但し書き（任意）';
-  $('fTypeLabel').textContent = mm ? '入金・出金（摘要から自動で決まります）' : '区分';
+  /* v3.2：今日画面は上から ①②③ の番号つき（お店の人向けの言葉。会計の言葉は「使い方」の「言葉の意味」で説明） */
+  function no(n){ return '<span class="stepno" aria-hidden="true">' + n + '</span>'; }
+  if (mm){
+    $('qAmtLabel').innerHTML = no(1) + '金額';
+    $('qMemoLabel').innerHTML = no(2) + '内容 <span class="fhint">何に使った／何の売上</span>';
+    $('qTypeLabel').innerHTML = no(3) + '入金か出金か <span class="fhint">内容の候補を押すと自動で入ります</span>';
+    $('qAcctsLabel').innerHTML = '何のお金？（科目）';
+  } else {
+    $('qTypeLabel').innerHTML = no(1) + '入金か出金か';
+    $('qAmtLabel').innerHTML = no(2) + '金額';
+    $('qAcctsLabel').innerHTML = no(3) + '何のお金？（科目）';
+    $('qMemoLabel').innerHTML = '内容（任意） <span class="fhint">何に使ったか</span>';
+  }
+  $('fMemoLabel').innerHTML = mm ? '内容 <span class="fhint">何に使った／何の売上</span>' : '内容（任意）';
+  $('fTypeLabel').innerHTML = mm ? '入金か出金か <span class="fhint">内容の候補を押すと自動で入ります</span>' : '入金か出金か';
   ['qMemo', 'fMemo'].forEach(function(id){
     $(id).classList.toggle('memo-big', mm);
-    if (mm) $(id).setAttribute('placeholder', '下の候補から選ぶか入力'); else $(id).removeAttribute('placeholder');
+    if (mm) $(id).setAttribute('placeholder', '例：コピー用紙'); else $(id).removeAttribute('placeholder');
     $(id).setAttribute('enterkeyhint', mm ? 'next' : 'done');
   });
-  ['qKeypad', 'keypad'].forEach(function(id){ var b = $(id).querySelector('[data-k="ok"]'); if (b) b.setAttribute('aria-label', mm ? '次へ（摘要へ）' : '次へ（相手科目へ）'); });
+  ['qKeypad', 'keypad'].forEach(function(id){ var b = $(id).querySelector('[data-k="ok"]'); if (b) b.setAttribute('aria-label', mm ? '次へ（内容へ）' : '次へ（科目へ）'); });
+  if (typeof qf !== 'undefined') renderGuide();
 }
 function setInputMode(m){
   m = m === 'acct' ? 'acct' : 'memo';
@@ -3053,7 +3130,7 @@ function setInputMode(m){
   state.settings.inputMode = m; save();
   qf.autoFrom = null; qf.pOpen = false;
   applyInputMode(); render();
-  toast(m === 'memo' ? '「摘要から選ぶ」にしました' : '「科目から選ぶ」にしました');
+  toast(m === 'memo' ? '「内容から選ぶ」にしました' : '「科目から選ぶ」にしました');
 }
 
 /* ---------- 過去の帳簿（JDL 元帳CSV）から摘要を読み込む（事務所向け。端末の中だけで読む） ---------- */
@@ -3261,7 +3338,7 @@ function applyPreset(i){
 function addCurrentAsPreset(){
   if (!commitCalc(qf, 'qAmount', 'qCalcLine')) return;
   if (!qf.acctName) tryAutoAcct(SQ);
-  if (!qf.acctName){ toast('先に相手科目（または摘要）を選んでください', true); return; }
+  if (!qf.acctName){ toast('先に内容か「何のお金？（科目）」を選んでください', true); return; }
   var amt = parseInt(qf.amt || '0', 10) || 0;
   var partner = cleanStr($('qPartner').value, 60).trim(), memo = cleanStr($('qMemo').value, 100).trim();
   var label = cleanStr(memo || partner || qf.acctName, 36).trim();
@@ -3290,6 +3367,44 @@ function renderPresetEditor(){
   });
   el.innerHTML = h;
 }
+/* v3.2：今日画面の「次にやること」（未入力の欄を番号の色と枠で示し、上に一言で出す） */
+function renderGuide(){
+  var g = $('qGuide'); if (!g || !state) return;
+  var mm = memoMode(), amt = parseInt(qf.amt || '0', 10) > 0, memo = $('qMemo').value.trim(), next, msg, ok = false;
+  if (!amt){ next = mm ? ['qgAmt'] : ['qgType', 'qgAmt']; msg = mm ? '① 金額を入れてください（下のテンキー）' : '① 入金か出金かを確かめて、② 金額を入れてください'; }
+  else if (mm && !memo && !qf.acctName){ next = ['qgMemo']; msg = '② 内容を選ぶか入れてください（何に使った／何の売上）'; }
+  else if (!qf.acctName){ next = mm ? ['qgType', 'qgAcct'] : ['qgAcct']; msg = mm ? '③ 入金か出金かを確かめて、「何のお金？（科目）」を1つ押してください' : '③「何のお金？（科目）」を1つ押してください'; }
+  else { next = ['qgSave']; msg = '準備ができました。「保存する」を押してください'; ok = true; }
+  Array.prototype.forEach.call($('qForm').querySelectorAll('.qg, .savebox'), function(el){ el.classList.toggle('next', next.indexOf(el.id) >= 0); });
+  g.textContent = msg; g.classList.toggle('ok', ok);
+}
+var lastSaved = null;
+function showDone(e, verb){
+  lastSaved = e.id;
+  $('qDoneMsg').textContent = '✓ ' + (verb || '記録しました') + '：' + (e.type === 'in' ? '入金 ' : '出金 ') + fmt(e.amount) + '円（' + (e.memo || e.acctName) + '）';
+  $('qDone').classList.remove('hidden');
+}
+function hideDone(){ lastSaved = null; $('qDone').classList.add('hidden'); }
+/* v3.2：月が変わったら、先月分の「まとめて保存」（USB）がまだなら今日画面の上に案内 */
+function prevMonthYm(){ return addMonths(ymOf(today), -1); }
+function monthEndInfo(){
+  var ym = prevMonthYm();
+  if (!state.entries.some(function(e){ return ymOf(e.date) === ym; })) return null;
+  var sent = state.sent[ym];
+  if (sent && !((state.touched[ym] || 0) > new Date(sent).getTime())) return null;
+  return { ym: ym, changed: !!sent };
+}
+function renderMonthEnd(){
+  var mi = monthEndInfo(), box = $('monthEndCard');
+  box.classList.toggle('hidden', !mi);
+  if (!mi) return;
+  var name = warekiYm(mi.ym), m = +mi.ym.split('-')[1];
+  $('monthEndTitle').textContent = '先月（' + name + '）分をUSBに保存しましょう';
+  $('monthEndMsg').textContent = (mi.changed ? '保存したあとに先月の記録が変わっています。もう一度保存して、事務所へ渡してください。\n' : '') +
+    'USBメモリを差して下のボタンを押し、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。そのUSBメモリを事務所へ渡します。';
+  $('monthEndMsg').style.whiteSpace = 'pre-wrap';
+  $('monthEndBtn').textContent = '先月（' + m + '月）分を保存する';
+}
 function renderQuick(){
   renderPresets();
   Array.prototype.forEach.call($('qType').children, function(b){ var on = b.getAttribute('data-type') === qf.type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -3299,6 +3414,7 @@ function renderQuick(){
   renderQuickPartners();
   renderCalcUi(qf, 'qAmount', 'qCalcLine');
   setQuickActive(qf.amtActive);
+  renderGuide();
 }
 function renderQuickPartners(){ renderSugg(SQ); }
 function quickAutoMemo(){
@@ -3319,6 +3435,7 @@ function setQuickActive(on){
   $('qAmount').classList.toggle('amt-active', on);
 }
 function quickKey(k){
+  if (k !== 'ok') hideDone();
   if (k === 'ok'){ if (commitCalc(qf, 'qAmount', 'qCalcLine')) quickNext(); return; }
   var r = calcStep(qf.expr || '', k);
   if (r.warn === 'max') toast('金額は 999,999,999 円までです', true);
@@ -3342,19 +3459,21 @@ function commitSaveQuick(date, amount){
   var p = partner && st.partners.find(function(x){ return x.name === partner; });
   if (p) p.count = (p.count || 0) + 1;
   touch(date); save();
-  toast((qf.type === 'in' ? '入金 ' : '出金 ') + fmt(amount) + ' 円を記録しました');
-  if (!isCounted(st, date)) setTimeout(function(){ toast('残高の起点（開始日・前月繰越）より前の日付です。残高には含まれません', true); }, 2300);
+  /* v3.2：記録できたことは入力欄の上の緑の帯（showDone）で示す。トーストはテンキーに重なるので出さない */
+  if (!isCounted(st, date)) setTimeout(function(){ toast('使い始めた日（残高の起点）より前の日付なので、残高には入りません。日付が合っているか確かめてください', true); }, 2300);
   var ae = document.activeElement; if (ae && ae.blur && (ae.id === 'qPartner' || ae.id === 'qMemo')) ae.blur();
   resetQuick(true);
   ledgerMonth = ymOf(date); render();
+  showDone(data);
+  scrollToEl($('qForm'));
 }
 function saveQuick(){
   if (!commitCalc(qf, 'qAmount', 'qCalcLine')) return;
   var date = curDate, amount = parseInt(qf.amt || '0', 10) || 0;
-  if (!amount){ toast('金額を入れてください', true); setQuickActive(true); try { $('qAmount').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){} return; }
-  if (!qf.acctName && tryAutoAcct(SQ)){ toast('摘要から相手科目を選びました。よければもう一度「保存する」を押してください'); return; }
+  if (!amount){ toast('金額がまだです。テンキーで金額を入れてください', true); setQuickActive(true); try { $('qAmount').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){} return; }
+  if (!qf.acctName && tryAutoAcct(SQ)){ toast('内容から科目を自動で入れました。合っていれば、もう一度「保存する」を押してください'); return; }
   if (!qf.acctName){
-    toast('相手科目を選んでください', true);
+    toast('「何のお金？（科目）」がまだです。下のボタンから1つ選んでください', true);
     $('qAccts').classList.add('need');
     try { $('qAcctsLabel').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){ $('qAcctsLabel').scrollIntoView(); }
     return;
@@ -3447,7 +3566,9 @@ function renderMonth(){
   $('monthBody').innerHTML = html || '<tr><td colspan="4" class="empty" style="text-align:center">この月の記録はありません</td></tr>';
   var warn = [];
   var cw = carryDiffText(ci); if (cw) warn.push(cw);
-  if (unclosed) warn.push('締めていない日が ' + unclosed + ' 日あります（未締め日あり）。');
+  if (unclosed) warn.push('締めていない日が ' + unclosed + ' 日あります（未締め日あり）。その日を押して「レジを締める」を押してください。');
+  var mi = curMonth === ymOf(today) ? monthEndInfo() : null;
+  if (mi) warn.push('先月（' + warekiYm(mi.ym) + '）分がまだUSBに保存されていません。上の「◀ 前月」で先月を表示してから保存してください（「今日」画面の案内からも保存できます）。');
   var sent = state.sent[curMonth];
   if (sent){
     var sd = new Date(sent);
@@ -3460,6 +3581,7 @@ function renderMonth(){
   $('mWarn').innerHTML = warn.map(esc).join('<br>');
   $('mWarn').classList.toggle('hidden', !warn.length);
   $('exportMonth').textContent = '（' + warekiYm(curMonth) + '分）';
+  $('zipBtn').textContent = (curMonth === ymOf(today) ? '今月分' : warekiYm(curMonth) + '分') + 'をまとめて保存（USBメモリ用）';
   renderJdlNote();
   renderMailLine();
   renderBackupLines();
@@ -3484,7 +3606,7 @@ function carryDiffText(ci){
 }
 function ledgerTableHtml(L, forPrint, ci){
   var h = '<table class="ledger num"><thead><tr><th>日付</th><th>科目</th><th>科目名</th><th>摘要</th>' +
-    '<th>借方' + (forPrint ? '' : '<small>入金</small>') + '</th><th>貸方' + (forPrint ? '' : '<small>出金</small>') + '</th><th>残高</th></tr></thead><tbody>';
+    (forPrint ? '<th>借方</th><th>貸方</th>' : '<th>入金<small>借方</small></th><th>出金<small>貸方</small></th>') + '<th>残高</th></tr></thead><tbody>';
   var flt = !!L.filtered;
   if (flt){
     /* 検索・絞り込み中：繰越行は出さない（期首残高・月末残高は絞り込みと関係がないため） */
@@ -3630,7 +3752,7 @@ function download(name, content, mime){
 }
 function withEmptyCheck(ym, go){
   var s = monthSummary(state.entries, state.settings, ym);
-  if (!s.count) confirmDlg('この月の記録は0件です。それでも書き出しますか？', '書き出す').then(function(ok){ if (ok) go(); });
+  if (!s.count) confirmDlg(warekiYm(ym) + 'の記録は0件です。月をまちがえていないか確かめてください。\nそれでも保存しますか？', '保存する').then(function(ok){ if (ok) go(); });
   else go();
 }
 function markSent(ym, nowIso){ state.sent[ym] = nowIso; save(); render(); }
@@ -3759,8 +3881,8 @@ function monthZip(ym, nowIso){
   list.push({ name: sf.bk.meta.fileName, data: sf.bk.content });
   return { name: exportFileBase(role, ym, state.settings.shopCode) + '.zip', bytes: buildZip(list, new Date(nowIso)), sf: sf };
 }
-function saveMonthZip(){
-  var ym = curMonth;
+function saveMonthZip(ymArg){
+  var ym = typeof ymArg === 'string' && validYm(ymArg) ? ymArg : curMonth;
   withEmptyCheck(ym, function(){
     var nowIso = new Date().toISOString(), z;
     try { z = monthZip(ym, nowIso); } catch(e){ logError('zip: ' + (e && e.message), 0); toast('まとめるファイルを作れませんでした。下のボタンで1つずつ保存してください', true); return; }
@@ -4012,44 +4134,57 @@ function setupSW(){
   } catch(e){ offlineState = 'na'; renderOffline(); }
 }
 
-/* 使い方：このタブレットの役割でやることだけを表示 */
-var HELP_COMMON = [
-  'マイクの形のボタンを押して話すと、取引先・摘要・金額を声で入れられます（対応しているブラウザで、ネットがあるとき）。ネットがないときは、入力欄をタップしてキーボードのマイクを使います（iPad は端末内で文字にできます。Android は Gboard の日本語オフライン音声を入れておくと使えます）。',
-  { memo: '「今日」画面の上で日付を選び、金額（テンキー）→ 摘要（何の出入りか）の順に入れ、「保存する」を押します。テンキーの「次へ ▼」で摘要へ進みます。摘要の候補を押すと、入金・出金と相手科目が自動で決まります（違っていれば押して変えられます）。候補にない摘要は、入れたあとで入金・出金と相手科目を選びます。取引先は「＋取引先を入れる」から入れられます（任意）。続けて次の記録を入れられます。',
-    acct: '「今日」画面の上で日付を選び、入金／出金 → 金額（テンキー）→ 相手科目 → 取引先・摘要の順に入れ、「保存する」を押します。テンキーの「次へ ▼」で相手科目へ進みます。続けて次の記録を入れられます。' },
-  '複数のレシートをまとめるときは、テンキー上の「＋」「−」「×」「＝」で計算できます。きまった支払いは「☆ 今の入力内容を『定型』に登録する」で登録すると、1タップで呼び出せます。',
-  '記録をタップすると、直したり消したりできます。「帳簿」タブ（横向きの大きい画面では右側）では、月ごとの帳簿の確認や、摘要・取引先・科目・金額での検索（全期間にも対応）ができます。'
+/* 使い方（v3.2）：役割ごとに「毎日やること」「月末にやること」「困ったとき」の3つ。右上の「？ 使い方」でいつでも開く */
+var HELP_INPUT = {
+  memo: '「今日」画面で <b>① 金額</b>（テンキー）→ <b>② 内容</b>（何に使った／何の売上。下の候補を押すと、入金・出金と科目が自動で入ります）→ <b>保存する</b> の順に押します。候補にない内容のときは、<b>③ 入金か出金か・何のお金？（科目）</b>も選びます。',
+  acct: '「今日」画面で <b>① 入金か出金か</b> → <b>② 金額</b>（テンキー）→ <b>③ 何のお金？（科目）</b> → <b>保存する</b> の順に押します。内容（何に使った）や取引先は入れなくても保存できます。'
+};
+var HELP_TROUBLE = [
+  '<b>まちがえて保存した</b>：「今日」画面の下の「この日の記録」で、その行を押すと直したり消したりできます。消した記録は、設定の「消した記録を戻す」から7日間戻せます。',
+  '<b>保存できたか分からない</b>：保存すると入力欄の上に緑色で「✓ 記録しました」と出て、「この日の記録」に1行増えます。',
+  '<b>声で入れたい</b>：マイクの形のボタンを押して話すと、取引先・内容・金額を声で入れられます（ネットがあるとき）。ネットがないときは、入力欄をタップしてキーボードのマイクを使います（iPad は端末内で文字にできます。Android は Gboard の日本語オフライン音声を入れておくと使えます）。',
+  '<b>ネットは最初だけ</b>：最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはホーム画面のアイコンから開けば、ネットがなくても使えます（設定に「✓ オフラインで使う準備ができました」と出ていれば大丈夫です）。',
+  '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に「開き直す」が出ます（記録は消えません）。',
+  '<b>言葉の意味</b>：「科目」＝何のお金か（売上・仕入など。事務所では「相手科目」と呼びます）。「内容」＝何に使ったか（事務所では「摘要」と呼びます）。「入金」＝お金が入る、「出金」＝お金が出る。',
+  '<b>それでも困ったら</b>：設定の「事務所に不具合を伝える」を押すか、事務所に連絡してください。'
 ];
 var HELP = {
   '112': {
     lead: 'このタブレットは「小口現金用」（お店のレジ）です。',
-    steps: [
-      '<b>ネットは最初だけ</b>：最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはホーム画面のアイコンから開けば、ネットがなくても使えます（設定に「✓ オフラインで使う準備ができました」と出ていれば大丈夫です）。',
-      '<b>入力</b>：レジのお金が出入りしたら、そのつど記録します。',
-      '<b>毎日締める</b>：1日の終わりに「今日」画面の「本日を締める」を押します。基準額（78,000円など）より多い分は「小口から現金へ」の行が自動で入るので、その金額をレジから出してオーナー用の現金へ移します。足りないときは不足額が出るだけです（数え間違いや記録もれを確認してください）。',
-      '<b>月末にUSBで渡す</b>：USBメモリを差して、「月表示」の「今月分をまとめて保存（USBメモリ用）」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。JDL取込用の仕訳・帳簿ファイル・データ・バックアップが1つのファイルに入るので、そのUSBメモリを事務所へ渡します。ネットにつながっていれば「事務所へ送る」で Gmail などで送ることもできます。',
-      '<b>月に1回バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。今日画面に注意が出たら、「USBに保存」（または「バックアップを送る」）を押します。',
-      '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に「開き直す」が出ます（記録は消えません）。'
+    daily: [
+      '<b>入力</b>：レジのお金が出入りしたら、そのつど記録します。#INPUT#',
+      '<b>1日の終わりに締める</b>：「今日」画面の「今日のレジを締める」を1回押します。レジに残しておく金額（基準額。78,000円など）より多い分は「小口から現金へ」として自動で記録されるので、その金額をレジから出して、オーナー用の現金へ移します。足りないと出たら、お金の数え間違いや記録もれを確かめます。締めたあとに記録を足したときは「締めを解除」して締め直します。'
     ]
   },
   '111': {
     lead: 'このタブレットは「オーナー用」（111 現金）です。',
-    steps: [
-      '<b>ネットは最初だけ</b>：最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはホーム画面のアイコンから開けば、ネットがなくても使えます（設定に「✓ オフラインで使う準備ができました」と出ていれば大丈夫です）。',
-      '<b>入力</b>：オーナー用の現金が出入りしたら、そのつど記録します。',
-      '<b>レジから受取</b>：小口現金用のタブレットで締めたときの「小口から現金へ」の金額を受け取ったら、「今日」画面の「レジから受取」を押して、その金額を入れます。',
-      '<b>月末にUSBで渡す</b>：USBメモリを差して、「月表示」の「今月分をまとめて保存（USBメモリ用）」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。JDL取込用の仕訳・帳簿ファイル・データ・バックアップが1つのファイルに入るので、そのUSBメモリを事務所へ渡します。ネットにつながっていれば「事務所へ送る」で Gmail などで送ることもできます。',
-      '<b>月に1回バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。今日画面に注意が出たら、「USBに保存」（または「バックアップを送る」）を押します。',
-      '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に「開き直す」が出ます（記録は消えません）。'
+    daily: [
+      '<b>入力</b>：オーナー用の現金が出入りしたら、そのつど記録します。#INPUT#',
+      '<b>レジから受け取ったとき</b>：レジ用のタブレットで締めたときの「小口から現金へ」のお金を受け取ったら、「今日」画面の「レジから受取」を押して、その金額を入れます。'
     ]
   }
 };
+var HELP_MONTH = [
+  '<b>月末にUSBで渡す</b>：月が変わると「今日」画面に「先月分をUSBに保存しましょう」が出ます。USBメモリを差して「先月分を保存する」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。「月表示」の「今月分をまとめて保存（USBメモリ用）」でも同じです。',
+  '<b>USBメモリを事務所へ渡す</b>：事務所に渡すファイルとバックアップ（記録の控え）が1つのファイルに入っています。ネットにつながっていれば、「月表示」の「ほかの渡し方」から「事務所へ送る」で Gmail などで送ることもできます。',
+  '<b>バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。「今日」画面に注意が出たら、「USBに保存」を押します。'
+];
 function renderHelp(){
-  var h = HELP[role];
+  var h = HELP[role], mk = memoMode() ? 'memo' : 'acct';
   $('helpLead').textContent = h.lead;
-  var mk = memoMode() ? 'memo' : 'acct';
-  $('helpList').innerHTML = h.steps.concat(HELP_COMMON.map(function(x){ return esc(typeof x === 'string' ? x : x[mk]); })).map(function(s){ return '<li>' + s + '</li>'; }).join('');
+  function ol(list){ return '<ol>' + list.map(function(x){ return '<li>' + x.replace('#INPUT#', HELP_INPUT[mk]) + '</li>'; }).join('') + '</ol>'; }
+  $('helpList').innerHTML = '<h3>毎日やること</h3>' + ol(h.daily) + '<h3>月末にやること</h3>' + ol(HELP_MONTH) +
+    '<h3>困ったとき</h3><ul>' + HELP_TROUBLE.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
 }
+function helpOpen(){ return !$('helpBox').classList.contains('hidden'); }
+function openHelp(){
+  renderHelp();
+  $('helpBox').classList.remove('hidden');
+  $('helpBox').querySelector('.sheet').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  try { $('helpClose').focus({ preventScroll: true }); } catch(e){}
+}
+function closeHelp(){ $('helpBox').classList.add('hidden'); if (!sheetOpen() && !wizardOpen()) document.body.style.overflow = ''; try { $('helpBtn').focus({ preventScroll: true }); } catch(e){} }
 function listEditor(container, getList, label){
   container.addEventListener('change', function(ev){
     var row = ev.target.closest('.erow'); if (!row) return;
@@ -4346,6 +4481,15 @@ function bind(){
   $('bugBackup').onclick = function(){ doBackup(); };
   $('bugBox').addEventListener('click', function(ev){ if (ev.target === $('bugBox')) closeBug(); });
   $('newVerClose').onclick = function(){ $('newVer').classList.add('hidden'); };
+  $('helpBtn').onclick = openHelp;
+  $('helpOpen2').onclick = openHelp;
+  $('helpClose').onclick = closeHelp;
+  $('helpBox').addEventListener('click', function(ev){ if (ev.target === $('helpBox')) closeHelp(); });
+  $('monthEndBtn').onclick = function(){ saveMonthZip(prevMonthYm()); };
+  $('qDoneFix').onclick = function(){
+    var e = lastSaved && state.entries.find(function(x){ return x.id === lastSaved; });
+    if (e) openSheet(e.type, e); else hideDone();
+  };
   $('updReload').onclick = function(){ location.reload(); };
   $('exportCsvBtn').onclick = exportCsv;
   $('exportJsonBtn').onclick = exportJson;
@@ -4457,13 +4601,14 @@ function bind(){
     if (ev.key === 'Escape'){
       if (confirmOpen) $('confirmNo').click();
       else if (roleChangeOpen()) closeRoleChange();
+      else if (helpOpen()) closeHelp();
       else if (bugOpen()) closeBug();
       else if (wizardOpen()) closeWizard();
       else if (carryOpen()) closeCarry();
       else if (sheetOpen()) closeSheet();
       return;
     }
-    if (confirmOpen || carryOpen() || roleChangeOpen() || bugOpen() || wizardOpen() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (confirmOpen || carryOpen() || roleChangeOpen() || bugOpen() || wizardOpen() || helpOpen() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var ae = document.activeElement;
     if (!sheetOpen()){
       /* シートが閉じているときは今日画面の入力欄へ。取引先・摘要・日付の入力中は数字キーを奪わない */
