@@ -394,8 +394,12 @@ details.office > summary{color:var(--warn)}
 /* print */
 #printArea{display:none}
 /* 新しい版の帯・お知らせ */
-#updBar{background:#fff4d6;color:#5a3d00;font-size:15px;font-weight:600;padding:8px 12px;text-align:center}
-#updBar button{margin-left:8px;border:1px solid #805700;background:#fff;color:#5a3d00;border-radius:8px;min-height:44px;padding:6px 14px;font-size:15px;font-weight:700}
+#updBar{background:#fff4d6;color:#5a3d00;font-size:15px;font-weight:600;padding:10px 12px 12px;text-align:center;border-bottom:3px solid #c98a00}
+#updBar p{margin:0 auto 8px;max-width:640px;line-height:1.5;text-wrap:balance}
+#updBar .upd-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#updBar button{border:1px solid #805700;background:#fff;color:#5a3d00;border-radius:8px;min-height:44px;padding:6px 14px;font-size:15px;font-weight:700}
+#updBar button.upd-main{background:#805700;color:#fff;border-color:#805700;font-size:16px;padding:8px 18px}
+#updBar button.upd-later{border-color:transparent;background:transparent;text-decoration:underline}
 .newver{position:relative;border-left:6px solid var(--role);padding-right:52px}
 .newver p{margin:0;font-size:15px}
 .nv-x{position:absolute;top:6px;right:6px;border:0;background:transparent;min-width:44px;min-height:44px;font-size:22px;color:var(--sub)}
@@ -473,7 +477,14 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     </nav>
   </div>
   <div id="storeWarn" class="hidden" role="alert"></div>
-  <div id="updBar" class="hidden" role="status">新しい版があります。<button type="button" id="updReload">開き直す</button></div>
+  <div id="updBar" class="hidden" role="status" aria-live="polite">
+    <p id="updMsg">新しい版があります。切り替える前に、念のため今の記録をUSBメモリに保存しておきましょう。</p>
+    <div class="upd-row">
+      <button type="button" id="updSave" class="upd-main">USBに保存する</button>
+      <button type="button" id="updReload">保存しないで切り替える</button>
+      <button type="button" id="updLater" class="upd-later">あとで</button>
+    </div>
+  </div>
 </header>
 
 <main class="layout">
@@ -696,7 +707,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <p style="margin:0 0 8px">今の版：<b id="verNow"></b></p>
       <button class="btn sub" id="updCheck" type="button">更新を確認する</button>
       <p id="updStat" role="status" aria-live="polite"></p>
-      <p class="muted" style="margin:6px 0 10px">ネットにつないでから押します。新しい版があれば、画面の上に「新しい版があります［開き直す］」が出ます。記録は消えません。</p>
+      <p class="muted" style="margin:6px 0 10px">ネットにつないでから押します。新しい版があれば、画面の上に「新しい版があります」の案内が出ます。切り替える前に「USBに保存する」で記録を保存しておくと安心です。記録は消えません。</p>
       <details class="fold" style="box-shadow:none;border:1px solid var(--line);margin:0"><summary>これまでの変更</summary><div class="fold-in" style="padding:0 12px 10px"><ul class="muted" id="verHist" style="padding-left:20px;margin:0"></ul></div></details>
     </div>
 
@@ -987,8 +998,9 @@ var EXPORT_FORMAT = 'choubo-export';
 var BACKUP_FORMAT = 'choubo-backup';
 /* 復元で受け付けるバックアップの format（新形式と、旧版の「<コード>-suitocho-backup」） */
 function isBackupFormat(f){ return typeof f === 'string' && (f === BACKUP_FORMAT || /-suitocho-backup$/.test(f)); }
-var APP_VERSION = '3.2';
+var APP_VERSION = '3.3';
 var APP_HISTORY = [
+  ['3.3', '新しい版に切り替える前に、USBメモリへの保存を案内'],
   ['3.2', '初めての人でも迷わないように画面と言葉を見直し（今日画面に①②③の順番と「次にやること」、保存後に「✓ 記録しました」、月が変わったら先月分のUSB保存の案内、右上の「？ 使い方」、専門用語を平易に、設定を「お店の人」と「事務所向け」に分けて事務所向けは折りたたみ、エラーの案内を「どうすればいいか」まで）'],
   ['3.1', 'オフライン前提の使い方に：今月分をまとめてUSB保存、オフライン準備の表示、更新を確認するボタン、オフライン時の音声入力の案内'],
   ['3.0', '全般テストによる改善（開いたまま日付が変わったら今日へ移る、設定が壊れた保存データでも記録を残す、令和より前の日付は入れられないように、小さいボタンを押しやすく、確認画面が隠れないように）'],
@@ -2226,6 +2238,32 @@ function filterLedgerRows(rows, entryMap, query, typeFilter){
     return c;
   });
   return { rows: out, debitSum: dr, creditSum: cr, count: out.length };
+}
+/* v3.3 新しい版の案内用。保存する月：今月に記録があれば今月、なければ記録のある一番新しい過去の月（ふつうは先月）、
+   それもなければ一番新しい月。記録が無ければ '' */
+function pickSaveYm(entries, cur){
+  var past = '', any = '';
+  for (var i = 0; i < (entries || []).length; i++){
+    var m = ymOf(String(entries[i].date || ''));
+    if (m === cur) return cur;
+    if (m < cur && m > past) past = m;
+    if (m > any) any = m;
+  }
+  return past || any;
+}
+/* 保存済みか：記録のある役割（states）すべてで、lastBackup が最後の記録の変更（touched の最大）以後。記録が1件も無ければ false */
+function savedSinceChange(states){
+  var ok = true, any = false;
+  (states || []).forEach(function(s){
+    if (!s || !Array.isArray(s.entries) || !s.entries.length) return;
+    any = true;
+    var lb = s.lastBackup ? new Date(s.lastBackup).getTime() : NaN;
+    if (isNaN(lb)){ ok = false; return; }
+    var last = 0, t = isObj(s.touched) ? s.touched : {};
+    Object.keys(t).forEach(function(k){ var n = +t[k]; if (n > last) last = n; });
+    if (last > lb) ok = false;
+  });
+  return any && ok;
 }
 /* LOGIC-END */
 </script>
@@ -3881,7 +3919,7 @@ function monthZip(ym, nowIso){
   list.push({ name: sf.bk.meta.fileName, data: sf.bk.content });
   return { name: exportFileBase(role, ym, state.settings.shopCode) + '.zip', bytes: buildZip(list, new Date(nowIso)), sf: sf };
 }
-function saveMonthZip(ymArg){
+function saveMonthZip(ymArg, onDone){
   var ym = typeof ymArg === 'string' && validYm(ymArg) ? ymArg : curMonth;
   withEmptyCheck(ym, function(){
     var nowIso = new Date().toISOString(), z;
@@ -3895,6 +3933,7 @@ function saveMonthZip(ymArg){
         markSent(ym, nowIso);
         toast('保存して、送付済み・バックアップ済みにしました（' + warekiYm(ym) + '分）' + (ok === 'download' ? USB_DL_NOTE : ''));
         if (!z.sf.jp.bytes || z.sf.jp.replaced) setTimeout(function(){ infoDlg(jdlWarnLines(z.sf.jp).join('\n')); }, 300);
+        if (typeof onDone === 'function') onDone(ok);
       });
     });
   });
@@ -4043,7 +4082,43 @@ function showNewVersion(){
 }
 
 /* ---------- ネットが無くても開ける（Service Worker）。https（と試験用の localhost）だけ。file:// では使わない ---------- */
-function showUpdateBar(){ $('updBar').classList.remove('hidden'); }
+/* v3.3：新しい版の案内。切り替える前に、今の記録を USB に保存するよう促す
+   （SW は新しい版をもうキャッシュに入れているので、次に開くと新しい版になる。保存を促せるのはこの帯だけ）
+   状態：'ask'（まだ保存していない）・'just'（いま保存できた）・'done'（最後の記録の変更より後に保存済み）・'none'（記録が無い） */
+var updJust = false;
+function updSaveYm(){ return pickSaveYm(state.entries, ymOf(today)); }
+function updBackedUp(){
+  var list = [];
+  ['111', '112'].forEach(function(r){ var x = r === role ? state : otherRawState(r); if (x) list.push(x); });
+  return savedSinceChange(list);
+}
+function updMode(){
+  if (!state.entries.length) return 'none';
+  if (updBackedUp()) return updJust ? 'just' : 'done';
+  updJust = false;
+  return 'ask';
+}
+function renderUpdBar(){
+  var bar = $('updBar'); if (!bar || bar.classList.contains('hidden')) return;
+  var m = updMode(), save = $('updSave'), sw = $('updReload');
+  var MSG = {
+    ask: '新しい版があります。切り替える前に、念のため今の記録をUSBメモリに保存しておきましょう。',
+    just: '保存できました。新しい版に切り替えられます。',
+    done: '新しい版があります。記録は保存済みです。',
+    none: '新しい版があります。'
+  };
+  $('updMsg').textContent = MSG[m];
+  bar.setAttribute('data-mode', m);
+  save.classList.toggle('hidden', m !== 'ask');
+  sw.textContent = m === 'ask' ? '保存しないで切り替える' : '新しい版に切り替える';
+  sw.classList.toggle('upd-main', m !== 'ask');
+}
+function showUpdateBar(){ $('updBar').classList.remove('hidden'); renderUpdBar(); }
+function updSaveUsb(){
+  var ym = updSaveYm();
+  if (!ym){ renderUpdBar(); return; }
+  saveMonthZip(ym, function(){ updJust = true; renderUpdBar(); });
+}
 function swEligible(){
   var host = String(location.hostname || '');
   return (location.protocol === 'https:' || host === 'localhost') && ('serviceWorker' in navigator) && !!navigator.serviceWorker;
@@ -4093,7 +4168,7 @@ function checkUpdate(){
   updBusy = true; $('updCheck').disabled = true;
   updStat('確認しています…');
   var fin = function(msg, bar){ updBusy = false; $('updCheck').disabled = false; updStat(msg); if (bar) showUpdateBar(); };
-  var NEW_MSG = '新しい版があります。画面の上の「開き直す」を押してください';
+  var NEW_MSG = '新しい版があります。画面の上の案内で、USBに保存してから切り替えてください';
   navigator.serviceWorker.getRegistration().then(function(reg){
     if (!reg){ fin(OFFLINE_MSG.wait); return; }
     return reg.update().then(function(){
@@ -4144,7 +4219,8 @@ var HELP_TROUBLE = [
   '<b>保存できたか分からない</b>：保存すると入力欄の上に緑色で「✓ 記録しました」と出て、「この日の記録」に1行増えます。',
   '<b>声で入れたい</b>：マイクの形のボタンを押して話すと、取引先・内容・金額を声で入れられます（ネットがあるとき）。ネットがないときは、入力欄をタップしてキーボードのマイクを使います（iPad は端末内で文字にできます。Android は Gboard の日本語オフライン音声を入れておくと使えます）。',
   '<b>ネットは最初だけ</b>：最初の1回だけネットにつないで開き、ホーム画面に追加します。あとはホーム画面のアイコンから開けば、ネットがなくても使えます（設定に「✓ オフラインで使う準備ができました」と出ていれば大丈夫です）。',
-  '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に「開き直す」が出ます（記録は消えません）。',
+  '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に案内が出ます（記録は消えません）。',
+  '<b>新しい版が出たら</b>：切り替える前に、画面の上の「USBに保存する」を押して今の記録をUSBメモリに保存してから、「新しい版に切り替える」を押します。',
   '<b>言葉の意味</b>：「科目」＝何のお金か（売上・仕入など。事務所では「相手科目」と呼びます）。「内容」＝何に使ったか（事務所では「摘要」と呼びます）。「入金」＝お金が入る、「出金」＝お金が出る。',
   '<b>それでも困ったら</b>：設定の「事務所に不具合を伝える」を押すか、事務所に連絡してください。'
 ];
@@ -4384,6 +4460,7 @@ function render(){
   else if (tab === 'month') renderMonth();
   else if (tab === 'settings') renderSettings();
   if (isPC() || tab === 'ledger') renderLedger();
+  renderUpdBar();
 }
 
 /* ---------- events ---------- */
@@ -4491,6 +4568,8 @@ function bind(){
     if (e) openSheet(e.type, e); else hideDone();
   };
   $('updReload').onclick = function(){ location.reload(); };
+  $('updSave').onclick = updSaveUsb;
+  $('updLater').onclick = function(){ $('updBar').classList.add('hidden'); };
   $('exportCsvBtn').onclick = exportCsv;
   $('exportJsonBtn').onclick = exportJson;
   $('printBtn').onclick = function(){ printLedger(curMonth); };
