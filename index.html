@@ -64,6 +64,7 @@ h3{font-size:15px;margin:14px 0 8px;color:var(--sub)}
 .wd{text-align:center;margin:-6px 0 10px;font-size:14px;color:var(--sub)}
 .wd button{border:0;background:var(--role-soft);color:var(--role);border-radius:999px;min-height:44px;padding:4px 16px;margin-left:8px;font-size:14px;font-weight:600}
 .wd{min-height:24px}
+.wd-future{color:var(--warn);margin-left:8px}
 
 /* summary */
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -503,6 +504,18 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <p id="newVerMsg"></p>
     </div>
 
+    <div class="card monthend hidden" id="setupCard" role="status">
+      <h2>はじめの設定がまだです</h2>
+      <p>使い始める日の朝のお金を入れると、残高が正しく出ます。事務所が設定することになっているときは、事務所に連絡してください。</p>
+      <button type="button" class="btn" id="setupBtn">はじめの設定をする</button>
+    </div>
+
+    <div class="card monthend hidden" id="closeTodo" role="status">
+      <h2 id="closeTodoTitle"></h2>
+      <p id="closeTodoMsg"></p>
+      <button type="button" class="btn" id="closeTodoBtn"></button>
+    </div>
+
     <div class="card monthend hidden" id="monthEndCard" role="status">
       <h2 id="monthEndTitle">先月分をUSBに保存しましょう</h2>
       <p id="monthEndMsg"></p>
@@ -567,11 +580,11 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 
     <div class="card">
       <div class="sum num">
-        <div><span>朝のお金（前日から）</span><b id="sCarry">0</b></div>
+        <div><span id="lbCarry">朝のお金（前日から）</span><b id="sCarry">0</b></div>
         <div><span>記録件数</span><b id="sCount">0件</b></div>
-        <div><span>今日入ったお金</span><b class="c-in" id="sIn">0</b></div>
-        <div><span>今日出たお金</span><b class="c-out" id="sOut">0</b></div>
-        <div class="bal"><span>今あるはずのお金（朝のお金＋入った−出た）</span><b id="sBal">0</b></div>
+        <div><span id="lbIn">今日入ったお金</span><b class="c-in" id="sIn">0</b></div>
+        <div><span id="lbOut">今日出たお金</span><b class="c-out" id="sOut">0</b></div>
+        <div class="bal"><span id="lbBal">今あるはずのお金（朝のお金＋入った−出た）</span><b id="sBal">0</b></div>
       </div>
       <div id="beforeStartWarn" class="warnline hidden">この日は使い始めた日より前なので、残高の計算に入りません（日付を確かめてください）。</div>
     </div>
@@ -619,7 +632,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="card">
       <h2>事務所への受け渡し<span class="muted" id="exportMonth" style="font-weight:400;margin-left:8px"></span></h2>
       <p style="margin:-4px 0 6px">USBメモリを差して、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。中身は事務所でそのまま使えます。</p>
-      <p class="muted" style="margin:0 0 10px">月に1回、月末（または次の月の初め）に押します。事務所に渡すファイルとバックアップが1つにまとまります。ネットは要りません。保存しても記録は消えません。</p>
+      <p class="muted" style="margin:0 0 10px">月に1回、月が終わったら（次の月に入ってから）、その月を表示して押します。事務所に渡すファイルとバックアップが1つにまとまります。ネットは要りません。保存しても記録は消えません。月の途中で押したときは、バックアップとして保存されます。</p>
       <button class="btn" id="zipBtn">今月分をまとめて保存（USBメモリ用）</button>
       <p class="bkline small" id="mBkLine"></p>
       <details class="fold" id="mMore" style="margin:14px 0 0;box-shadow:none;border:1px solid var(--line)">
@@ -752,10 +765,10 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     </div>
     <div class="card">
       <h2>バックアップの書き出し・復元</h2>
-      <p class="muted" style="margin-top:-4px">タブレットを替えたときやデータが消えたときに、バックアップのファイルから記録を戻します。復元すると、このタブレットの今の記録は置き換わります。</p>
+      <p class="muted" style="margin-top:-4px">タブレットを替えたときやデータが消えたときに、バックアップのファイルから記録を戻します。月末に「まとめて保存」したZIPファイルも、そのまま選べます。復元すると、このタブレットの今の記録は置き換わります。</p>
       <button class="btn sub" id="backupBtn">バックアップを書き出す（JSON）</button>
       <button class="btn danger" id="restoreBtn">バックアップから復元する</button>
-      <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+      <input type="file" id="restoreFile" accept=".json,.zip,.txt,application/json,application/zip,text/plain" class="hidden">
     </div>
     <div class="card">
       <h2>商号コード・役割・過去の帳簿</h2>
@@ -998,8 +1011,9 @@ var EXPORT_FORMAT = 'choubo-export';
 var BACKUP_FORMAT = 'choubo-backup';
 /* 復元で受け付けるバックアップの format（新形式と、旧版の「<コード>-suitocho-backup」） */
 function isBackupFormat(f){ return typeof f === 'string' && (f === BACKUP_FORMAT || /-suitocho-backup$/.test(f)); }
-var APP_VERSION = '3.3';
+var APP_VERSION = '3.4';
 var APP_HISTORY = [
+  ['3.4', '締め忘れた日や、保存し忘れた月をお知らせします。月の途中で保存しても「送付済み」になりません。今日ではない日に入れるときは、保存ボタンに日付が出ます。月末に保存したファイルから、そのまま記録を戻せます'],
   ['3.3', '新しい版に切り替える前に、USBメモリへの保存を案内'],
   ['3.2', '初めての人でも迷わないように画面と言葉を見直し（今日画面に①②③の順番と「次にやること」、保存後に「✓ 記録しました」、月が変わったら先月分のUSB保存の案内、右上の「？ 使い方」、専門用語を平易に、設定を「お店の人」と「事務所向け」に分けて事務所向けは折りたたみ、エラーの案内を「どうすればいいか」まで）'],
   ['3.1', 'オフライン前提の使い方に：今月分をまとめてUSB保存、オフライン準備の表示、更新を確認するボタン、オフライン時の音声入力の案内'],
@@ -1395,11 +1409,49 @@ function computeClose(entries, st, date){
 function removeCloseRows(entries, date){
   return entries.filter(function(e){ return !(e.date === date && e.auto); });
 }
-/* 締めた後の表示用：その日の残高と基準額の差 */
-function closeDiff(entries, st, date){
+/* 締めたときの基準額（あとで基準額を変えても、前に締めた日はそのときの額で比べる）。記録が無い古い締めは今の基準額 */
+function closedBase(st, rec){
+  if (rec && typeof rec.end === 'number' && typeof rec.diff === 'number') return rec.end - rec.diff;
+  return Number(st.floatAmt) || 0;
+}
+/* 締めた後の表示用：その日の残高と基準額の差（rec＝その日の締めの記録） */
+function closeDiff(entries, st, date, rec){
   var info = dayInfo(entries, st, date);
-  var base = Number(st.floatAmt) || 0;
+  var base = closedBase(st, rec);
   return { end: info.end, base: base, diff: info.end - base };
+}
+/* 締めたときの残高と今の残高が違うか（締めたあとに、その日か前の日の記録が変わった） */
+function closeChanged(entries, st, date, rec){
+  return !!rec && typeof rec.end === 'number' && isCounted(st, date) && dayInfo(entries, st, date).end !== rec.end;
+}
+/* date が未締めでも、後の日の締めでまとめて移し終えているときは、その締めた日を返す（無ければ ''）。
+   このとき date を締めると同じお金を二重に移すことになる。後の締めの金額がもう合っていないとき（締めを解除して直している途中など）は '' */
+function sweptBy(state, date){
+  var st = state.settings, closed = state.closed || {}, a = anchorOf(st, date).date, L = '';
+  Object.keys(closed).forEach(function(d){ if (d > date && (!L || d < L) && anchorOf(st, d).date === a) L = d; });
+  if (!L) return '';
+  var rec = closed[L], end = dayInfo(state.entries, st, L).end;
+  return end === (typeof rec.end === 'number' ? rec.end : closedBase(st, rec)) ? L : '';
+}
+/* 締めの確認（112）：from〜to の、締め忘れの日（unclosed）と、締めたあとに金額が変わった日（changed）。古い順 */
+function closeTodo(state, from, to){
+  var st = state.settings, closed = state.closed || {}, seen = {}, un = [], ch = [];
+  state.entries.forEach(function(e){ if (e.date >= from && e.date <= to) seen[e.date] = 1; });
+  Object.keys(seen).sort().forEach(function(d){ if (!closed[d] && isCounted(st, d) && !sweptBy(state, d)) un.push(d); });
+  Object.keys(closed).sort().forEach(function(d){ if (d >= from && d <= to && closeChanged(state.entries, st, d, closed[d])) ch.push(d); });
+  return { unclosed: un, changed: ch };
+}
+/* 終わった月のうち、まだ保存・送付していない月と、したあとに記録が変わった月（古い順）。sentAt(ym) は送付日時か null。
+   さかのぼるのは12か月まで */
+function unsentMonths(state, cur, sentAt){
+  var have = {}, out = [], p = cur.split('-'), lim = (+p[0] - 1) + '-' + p[1];
+  state.entries.forEach(function(e){ var m = ymOf(e.date); if (m < cur && m >= lim) have[m] = 1; });
+  Object.keys(have).sort().forEach(function(m){
+    var s = sentAt(m), t = (state.touched || {})[m] || 0;
+    if (!s) out.push({ ym: m, changed: false });
+    else if (t > new Date(s).getTime()) out.push({ ym: m, changed: true });
+  });
+  return out;
 }
 function diffLabel(diff){
   if (diff < 0) return '−' + fmt(-diff) + '円（不足）';
@@ -1525,7 +1577,7 @@ function buildExportJson(state, ym, nowIso){
   if (role === '112'){
     obj.floatAmount = Number(st.floatAmt) || 0;
     obj.closedDays = Object.keys(state.closed || {}).filter(function(d){ return ymOf(d) === ym; }).sort().map(function(d){
-      var c = closeDiff(state.entries, st, d);
+      var c = closeDiff(state.entries, st, d, state.closed[d]);
       var ar = state.entries.find(function(e){ return e.date === d && e.auto; });
       return { date: d, balance: c.end, base: c.base, diff: c.diff, toOwner: ar ? ar.amount : 0 };
     });
@@ -1574,7 +1626,7 @@ function backupNudge(state, now){
     var first = Infinity;
     state.entries.forEach(function(e){ var c = e.createdAt || 0; if (c < first) first = c; });
     if (now.getTime() - first < 7 * 86400000) return '';
-    return 'まだバックアップを取っていません。スマホの故障や機種変更でデータが消えないよう、月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
+    return 'まだバックアップを取っていません。タブレットの故障や買い替えでデータが消えないよう、月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
   }
   if (!b.stale) return '';
   return '前回のバックアップから ' + b.days + ' 日たっています（' + b.label + '）。月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
@@ -2265,6 +2317,26 @@ function savedSinceChange(states){
   });
   return any && ok;
 }
+/* ZIP（「まとめて保存」で作ったもの）の中身を読む：[{ name, method, data }]。ZIP でない・壊れているときは null。
+   無圧縮（method 0）だけ data を返す（圧縮し直されたものは data = null） */
+function readZip(u8){
+  if (!u8 || u8.length < 22 || u8[0] !== 0x50 || u8[1] !== 0x4B) return null;
+  var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), i, p = -1, out = [];
+  for (i = u8.length - 22; i >= 0 && i > u8.length - 66000; i--) if (dv.getUint32(i, true) === 0x06054b50){ p = i; break; }
+  if (p < 0) return null;
+  var cnt = dv.getUint16(p + 10, true), off = dv.getUint32(p + 16, true), dec = new TextDecoder('utf-8');
+  for (i = 0; i < cnt; i++){
+    if (off + 46 > u8.length || dv.getUint32(off, true) !== 0x02014b50) return null;
+    var method = dv.getUint16(off + 10, true), size = dv.getUint32(off + 20, true);
+    var nl = dv.getUint16(off + 28, true), xl = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true), lo = dv.getUint32(off + 42, true);
+    if (lo + 30 > u8.length || dv.getUint32(lo, true) !== 0x04034b50) return null;
+    var st = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    if (st + size > u8.length) return null;
+    out.push({ name: dec.decode(u8.subarray(off + 46, off + 46 + nl)), method: method, data: method === 0 ? u8.subarray(st, st + size) : null });
+    off += 46 + nl + xl + cl;
+  }
+  return out;
+}
 /* LOGIC-END */
 </script>
 
@@ -2276,6 +2348,7 @@ var KEY_ROLE = KEY_PREFIX + 'role';
 var KEY_DATA = KEY_PREFIX + 'data_';
 var KEY_ERRLOG = KEY_PREFIX + 'errlog';
 var KEY_SEENVER = KEY_PREFIX + 'seenver';
+var KEY_SETUP = KEY_PREFIX + 'setup_later_';  /* はじめの設定を「あとで」にした役割（終わったら消す） */
 var KEY_PENDCODE = KEY_PREFIX + 'pendcode';  /* 役割を選ぶ前に ?c= で受け取った商号コード */
 var storageOK = true;
 /* 入力で受け付ける日付：令和（2019-05-01）以降。JDL の日付は令和の年で書くため、それより前は正しく書き出せない */
@@ -2434,7 +2507,7 @@ function toast(msg, err){
   /* 保存に失敗した直後は「記録しました」等の成功表示を出さない */
   if (!err && saveFailed && Date.now() - saveFailAt < 1500) return;
   var t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
-  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.className = ''; }, err ? 3600 : 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.className = ''; }, msg.length > 40 ? 5500 : err ? 3600 : 2200);
 }
 function infoDlg(msg){ return confirmDlg(msg, 'わかりました', true); }
 function confirmDlg(msg, yesLabel, noCancel){
@@ -2530,6 +2603,9 @@ function openWizard(){
   showWizardStep();
 }
 function closeWizard(){ $('wizard').classList.add('hidden'); document.body.style.overflow = ''; }
+/* 「あとで」：設定が終わるまで今日画面に案内を出す */
+function wizardLater(){ closeWizard(); if (isFreshState(state)) lsSet(KEY_SETUP + role, '1'); render(); }
+function setupDone(){ try { localStorage.removeItem(KEY_SETUP + role); } catch(e){} }
 function showWizardStep(){
   var cur = wz.steps[wz.i];
   Array.prototype.forEach.call(document.querySelectorAll('#wizard .wz-step'), function(el){ el.classList.toggle('hidden', el.getAttribute('data-step') !== cur); });
@@ -2542,7 +2618,7 @@ function showWizardStep(){
   $('wzHowto').textContent = (memoMode()
     ? '記録のしかた：① 金額 → ② 内容（候補を押すと、入金・出金と科目が自動で入ります）→「保存する」。'
     : '記録のしかた：① 入金か出金か → ② 金額 → ③ 何のお金？（科目）→「保存する」。') +
-    '月末は「今日」画面に出る案内（または「月表示」の「今月分をまとめて保存」）でUSBメモリに保存して事務所へ渡します。わからないときは右上の「？ 使い方」を押します。ネットがないときの声の入力は、入力欄をタップしてキーボードのマイクを使います。';
+    '月が変わると「今日」画面に案内が出るので、先月分をUSBメモリに保存して事務所へ渡します。わからないときは右上の「？ 使い方」を押します。ネットがないときの声の入力は、入力欄をタップしてキーボードのマイクを使います。';
   $('wzOffline').classList.toggle('hidden', !last || !offlineState);
   renderOffline();
   $('wizard').querySelector('.sheet').scrollTop = 0;
@@ -2556,6 +2632,12 @@ function wizardNext(){
     var v = $('wzMail').value.trim().replace(/[　\s]/g, ''); $('wzMail').value = v;
     if (v && !validMail(v)){ toast('メールアドレスの形を確認してください（空のままでも進めます）', true); return; }
   }
+  if (cur === 'bal' && !parseAmount($('wzBal').value, MAX_BALANCE)){
+    confirmDlg('朝のお金が空です。0円で始めますか？' + (role === '112' ? '\nお店のレジは、ふつうは基準額の ' + fmt(Number(state.settings.floatAmt) || DEFAULT_FLOAT) + '円 です。' : '') + '\n金額を入れるときは「やめる」を押してください。', '0円で始める').then(function(ok){
+      if (ok){ wz.i++; showWizardStep(); } else try { $('wzBal').focus(); } catch(e){}
+    });
+    return;
+  }
   if (cur === 'float' && !parseAmount($('wzFloat').value, MAX_AMOUNT)){ toast('基準額を入れてください', true); return; }
   if (wz.i < wz.steps.length - 1){ wz.i++; showWizardStep(); return; }
   var st = state.settings;
@@ -2563,7 +2645,7 @@ function wizardNext(){
   st.openBal = parseAmount($('wzBal').value, MAX_BALANCE);
   st.officeMail = $('wzMail').value;
   if (role === '112') st.floatAmt = parseAmount($('wzFloat').value, MAX_AMOUNT);
-  touch(st.openDate); save(); closeWizard();
+  touchCarry(ymOf(st.openDate)); setupDone(); save(); closeWizard();
   curDate = today; render();
   toast('はじめの設定を保存しました');
 }
@@ -2596,7 +2678,7 @@ function renderToday(){
   $('curDate').value = curDate;
   var d = parseDate(curDate);
   $('wdLine').innerHTML = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）' +
-    (curDate === today ? '　今日' : '<button id="goToday">今日へ戻る</button>');
+    (curDate === today ? '　今日' : (curDate > today ? '<b class="wd-future">まだ来ていない日です</b>' : '') + '<button id="goToday">今日へ戻る</button>');
   var g = $('goToday'); if (g) g.onclick = function(){ curDate = today; render(); };
 
   var info = dayInfo(state.entries, st, curDate);
@@ -2606,6 +2688,12 @@ function renderToday(){
   $('sBal').innerHTML = '<span class="' + (info.end < 0 ? 'neg' : '') + '" style="display:inline;font-size:inherit;color:inherit">' + fmt(info.end) + '</span> 円';
   $('sCount').textContent = info.list.length + '件';
   $('beforeStartWarn').classList.toggle('hidden', info.counted);
+  /* 今日以外の日を見ているときは「今日」と書かない。保存ボタンにも日付を出す（日付ちがいの入力を防ぐ） */
+  var isT = curDate === today;
+  $('lbIn').textContent = isT ? '今日入ったお金' : 'この日に入ったお金';
+  $('lbOut').textContent = isT ? '今日出たお金' : 'この日に出たお金';
+  $('lbBal').textContent = (isT ? '今あるはずのお金' : 'この日の終わりのお金') + '（朝のお金＋入った−出た）';
+  $('qSave').textContent = isT ? '保存する' : mdLabel(curDate) + 'の記録として保存する';
 
   var ul = $('dayList');
   if (!info.list.length){
@@ -2627,10 +2715,32 @@ function renderToday(){
   }
   $('receiveBox').classList.toggle('hidden', role !== '111');
   if (lastSaved){ var ls = state.entries.find(function(x){ return x.id === lastSaved; }); if (!ls || ls.date !== curDate) hideDone(); }
+  $('setupCard').classList.toggle('hidden', !lsGet(KEY_SETUP + role));
+  renderCloseTodo();
   renderMonthEnd();
   renderBackupWarn();
   renderCloseBox(info);
   renderQuick();
+}
+function mdLabel(ds){ var d = parseDate(ds); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; }
+/* 締め忘れ・締めたあとの変更の案内（レジ用。今日の画面だけ。さかのぼるのは40日まで） */
+function closeTodoInfo(){
+  if (role !== '112' || curDate !== today) return null;
+  var T = closeTodo(state, addDays(today, -40), addDays(today, -1)), u = T.unclosed[0], c = T.changed[0];
+  if (!u && !c) return null;
+  var ch = !!c && (!u || c < u);
+  return { date: ch ? c : u, changed: ch, more: ch ? 0 : T.unclosed.length - 1 };
+}
+function renderCloseTodo(){
+  var t = closeTodoInfo(), box = $('closeTodo');
+  box.classList.toggle('hidden', !t);
+  if (!t) return;
+  var md = mdLabel(t.date);
+  $('closeTodoTitle').textContent = t.changed ? md + 'の締めをやり直してください' : md + 'のレジがまだ締められていません';
+  $('closeTodoMsg').textContent = t.changed
+    ? '締めたあとに記録が変わって、レジの金額が合わなくなっています。その日の画面で「締めを解除する」を押してから、もう一度締めてください。'
+    : 'その日の画面を開いて「この日のレジを締める」を押してください。' + (t.more ? '（ほかに ' + t.more + ' 日あります。古い日から順に案内します）' : '');
+  $('closeTodoBtn').textContent = md + 'の画面を開く';
 }
 function openReceive(){
   var acct = (state.settings.accounts['in'] || []).find(function(a){ return a.code === '112'; }) || { name: '小口現金', code: '112' };
@@ -2647,7 +2757,7 @@ function renderCloseBox(info){
   var closed = state.closed[curDate];
   var html;
   if (closed){
-    var c = closeDiff(state.entries, state.settings, curDate);
+    var c = closeDiff(state.entries, state.settings, curDate, closed);
     var autoRow = state.entries.find(function(e){ return e.date === curDate && e.auto; });
     var bs = fmt(c.base) + '円';
     box.classList.add('done');
@@ -2655,7 +2765,14 @@ function renderCloseBox(info){
     if (autoRow) html += '<p style="margin:6px 0 0">小口から現金へ <b>' + fmt(autoRow.amount) + '円</b> 移しました</p>';
     if (c.diff < 0) html += '<p style="margin:6px 0 0">' + bs + 'より <b>' + fmt(-c.diff) + '円</b> 不足</p>';
     if (c.diff > 0) html += '<div class="warnline">締めたあとに記録が増えて、レジが' + bs + 'より ' + fmt(c.diff) + '円 多くなっています。「締めを解除」してから、もう一度締め直してください。</div>';
+    else if (closeChanged(state.entries, state.settings, curDate, closed)) html += '<div class="warnline">締めたあとに記録が変わって、締めたときの金額（' + fmt(closed.end) + '円）と合わなくなっています。「締めを解除」してから、もう一度締め直してください。</div>';
     html += '<div style="margin-top:12px;text-align:right"><button class="btn sub small" id="closeBtn">締めを解除する（やり直す）</button></div>';
+  } else if (curDate > today){
+    box.classList.remove('done');
+    html = '<p class="muted" style="margin:0">まだ来ていない日は締められません。</p>';
+  } else if (sweptBy(state, curDate)){
+    box.classList.remove('done');
+    html = '<p style="margin:0">この日のお金は、<b>' + mdLabel(sweptBy(state, curDate)) + '</b>の締めでまとめて移し終えています。この日を締める必要はありません。</p>';
   } else {
     var r = computeClose(state.entries, state.settings, curDate);
     var b0 = fmt(r.base) + '円';
@@ -2671,11 +2788,11 @@ function renderCloseBox(info){
     if (!info.counted) html += '<div class="warnline">使い始めた日より前の日は締められません。日付を確かめてください。</div>';
   }
   box.innerHTML = html;
-  $('closeBtn').onclick = function(){ if (closed) doUnclose(); else doClose(); };
+  var cb = $('closeBtn'); if (cb) cb.onclick = function(){ if (closed) doUnclose(); else doClose(); };
 }
 function doClose(){
   var st = state.settings;
-  if (state.closed[curDate]) return; /* 二重に締めない */
+  if (state.closed[curDate] || curDate > today || sweptBy(state, curDate)) return; /* 二重に締めない・先の日は締めない */
   if (!isCounted(st, curDate)){ toast('使い始めた日（残高の起点）より前の日は締められません。日付を確かめてください', true); return; }
   var r = computeClose(state.entries, st, curDate);
   state.entries = r.entries;
@@ -3425,23 +3542,32 @@ function showDone(e, verb){
 function hideDone(){ lastSaved = null; $('qDone').classList.add('hidden'); }
 /* v3.2：月が変わったら、先月分の「まとめて保存」（USB）がまだなら今日画面の上に案内 */
 function prevMonthYm(){ return addMonths(ymOf(today), -1); }
+/* v3.4：「送付済み」は、その月が終わってから（翌月1日以後に）保存・送付したときだけ付ける。
+   月の途中の保存はバックアップ扱い。v3.3 までに月の途中で付いた送付済みは、データはそのままにして数えない */
+function monthOver(ym){ return validYm(ym) && ym < ymOf(today); }
+function sentOf(ym){
+  var s = state.sent[ym]; if (!s) return null;
+  var p = ym.split('-'), t = new Date(s).getTime();
+  return isFinite(t) && t >= new Date(+p[0], +p[1], 1).getTime() ? s : null;
+}
+function midMonthNote(ym){
+  return (ym === ymOf(today) ? '今月はまだ途中' : 'この月はまだ終わっていない') + 'なので、送付済みにはしていません。月が終わったらもう一度保存してください';
+}
 function monthEndInfo(){
-  var ym = prevMonthYm();
-  if (!state.entries.some(function(e){ return ymOf(e.date) === ym; })) return null;
-  var sent = state.sent[ym];
-  if (sent && !((state.touched[ym] || 0) > new Date(sent).getTime())) return null;
-  return { ym: ym, changed: !!sent };
+  var L = unsentMonths(state, ymOf(today), sentOf);
+  return L.length ? { ym: L[0].ym, changed: L[0].changed, more: L.slice(1).map(function(x){ return x.ym; }) } : null;
 }
 function renderMonthEnd(){
   var mi = monthEndInfo(), box = $('monthEndCard');
   box.classList.toggle('hidden', !mi);
   if (!mi) return;
-  var name = warekiYm(mi.ym), m = +mi.ym.split('-')[1];
-  $('monthEndTitle').textContent = '先月（' + name + '）分をUSBに保存しましょう';
-  $('monthEndMsg').textContent = (mi.changed ? '保存したあとに先月の記録が変わっています。もう一度保存して、事務所へ渡してください。\n' : '') +
-    'USBメモリを差して下のボタンを押し、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。そのUSBメモリを事務所へ渡します。';
+  var name = warekiYm(mi.ym), m = +mi.ym.split('-')[1], prev = mi.ym === prevMonthYm();
+  $('monthEndTitle').textContent = prev ? '先月（' + name + '）分をUSBに保存しましょう' : name + '分がまだUSBに保存されていません';
+  $('monthEndMsg').textContent = (mi.changed ? '保存したあとに' + (prev ? '先月' : 'この月') + 'の記録が変わっています。もう一度保存して、事務所へ渡してください。\n' : '') +
+    'USBメモリを差して下のボタンを押し、保存先にUSBメモリを選んでください（iPad は『ファイルに保存』）。そのUSBメモリを事務所へ渡します。' +
+    (mi.more.length ? '\nこのあと、' + mi.more.map(function(x){ return (+x.split('-')[1]) + '月'; }).join('・') + '分も続けて保存してください。' : '');
   $('monthEndMsg').style.whiteSpace = 'pre-wrap';
-  $('monthEndBtn').textContent = '先月（' + m + '月）分を保存する';
+  $('monthEndBtn').textContent = prev ? '先月（' + m + '月）分を保存する' : name + '分を保存する';
 }
 function renderQuick(){
   renderPresets();
@@ -3589,13 +3715,14 @@ function renderMonth(){
   $('mOut').textContent = fmt(s.outSum);
   $('mEnd').textContent = fmt(s.end) + ' 円';
   $('mCount').textContent = s.count + '件';
-  var floatAmt = Number(st.floatAmt) || 0;
   var html = '', unclosed = 0;
   s.days.forEach(function(d){
     var dd = parseDate(d.date);
     var mark = '';
     if (role === '112' && d.counted){
-      if (state.closed[d.date]) mark = '<span class="mark ' + (d.end === floatAmt ? 'ok' : 'ng') + '">締 ' + diffLabel(d.end - floatAmt).replace(/円.*$/, '').replace('差なし', '±0') + '</span>';
+      var rec = state.closed[d.date], cbase = closedBase(st, rec);
+      if (rec) mark = '<span class="mark ' + (d.end === cbase ? 'ok' : 'ng') + '">締 ' + diffLabel(d.end - cbase).replace(/円.*$/, '').replace('差なし', '±0') + '</span>';
+      else if (sweptBy(state, d.date)) mark = '<span class="mark ok">後日締め</span>';
       else { mark = '<span class="mark ng">未締</span>'; unclosed++; }
     }
     html += '<tr class="tap" data-date="' + d.date + '"><td>' + (dd.getMonth() + 1) + '/' + dd.getDate() + '（' + WD[dd.getDay()] + '）' + mark + '</td>' +
@@ -3605,16 +3732,20 @@ function renderMonth(){
   var warn = [];
   var cw = carryDiffText(ci); if (cw) warn.push(cw);
   if (unclosed) warn.push('締めていない日が ' + unclosed + ' 日あります（未締め日あり）。その日を押して「レジを締める」を押してください。');
+  if (role === '112'){
+    var chg = closeTodo(state, curMonth + '-01', curMonth + '-' + pad2(daysInMonth(curMonth))).changed;
+    if (chg.length) warn.push(mdLabel(chg[0]) + 'は、締めたあとに記録が変わっています。その日を押して「締めを解除」してから、もう一度締めてください。');
+  }
   var mi = curMonth === ymOf(today) ? monthEndInfo() : null;
-  if (mi) warn.push('先月（' + warekiYm(mi.ym) + '）分がまだUSBに保存されていません。上の「◀ 前月」で先月を表示してから保存してください（「今日」画面の案内からも保存できます）。');
-  var sent = state.sent[curMonth];
+  if (mi) warn.push((mi.ym === prevMonthYm() ? '先月（' + warekiYm(mi.ym) + '）分' : warekiYm(mi.ym) + '分') + 'がまだUSBに保存されていません。上の「◀ 前月」でその月を表示してから保存してください（「今日」画面の案内からも保存できます）。');
+  var sent = sentOf(curMonth);
   if (sent){
     var sd = new Date(sent);
     var changed = (state.touched[curMonth] || 0) > sd.getTime();
     $('sentLine').innerHTML = '<span class="sent">送付済み</span> <span class="muted">' + (sd.getMonth() + 1) + '/' + sd.getDate() + ' ' + pad2(sd.getHours()) + ':' + pad2(sd.getMinutes()) + ' に書き出し</span>';
     if (changed) warn.push('書き出したあとに記録が変更されています。もう一度書き出して事務所へ渡してください。');
   } else {
-    $('sentLine').innerHTML = '<span class="unsent">未送付</span>';
+    $('sentLine').innerHTML = '<span class="unsent">未送付</span>' + (monthOver(curMonth) ? '' : ' <span class="muted">' + (curMonth === ymOf(today) ? '今月はまだ途中です' : 'まだ終わっていない月です') + '。月が終わったら保存して事務所へ渡します</span>');
   }
   $('mWarn').innerHTML = warn.map(esc).join('<br>');
   $('mWarn').classList.toggle('hidden', !warn.length);
@@ -3758,7 +3889,7 @@ function saveCarry(){
   if (!carryYm) return;
   var ym = carryYm, n = parseAmount($('carryAmt').value, MAX_BALANCE);
   state.settings.carry[ym] = n;
-  touchCarry(ym); save(); closeCarry(); render();
+  touchCarry(ym); setupDone(); save(); closeCarry(); render();
   toast(warekiYm(ym) + 'の前月繰越を ' + fmt(n) + ' 円にしました');
 }
 function clearCarry(){
@@ -3793,15 +3924,19 @@ function withEmptyCheck(ym, go){
   if (!s.count) confirmDlg(warekiYm(ym) + 'の記録は0件です。月をまちがえていないか確かめてください。\nそれでも保存しますか？', '保存する').then(function(ok){ if (ok) go(); });
   else go();
 }
-function markSent(ym, nowIso){ state.sent[ym] = nowIso; save(); render(); }
+/* 送付済みにする（その月が終わっているときだけ）。付けたら true */
+function markSent(ym, nowIso){
+  if (!monthOver(ym)) return false;
+  state.sent[ym] = nowIso; save(); render(); return true;
+}
 function exportCsv(){
   var ym = curMonth;
   withEmptyCheck(ym, function(){
     var name = exportFileBase(role, ym, state.settings.shopCode) + '_motocho.csv';
     download(name, buildJdlCsv(state, ym), 'text/csv;charset=utf-8').then(function(ok){
       if (!ok) return;
-      markSent(ym, new Date().toISOString());
-      toast(name + ' を書き出しました');
+      var sentOk = markSent(ym, new Date().toISOString());
+      toast(name + ' を書き出しました' + (sentOk ? '' : '。' + midMonthNote(ym)));
     });
   });
 }
@@ -3812,8 +3947,8 @@ function exportJson(){
     var name = exportFileBase(role, ym, state.settings.shopCode) + '.json';
     download(name, JSON.stringify(buildExportJson(state, ym, nowIso), null, 2), 'application/json').then(function(ok){
       if (!ok) return;
-      markSent(ym, nowIso);
-      toast(name + ' を書き出しました');
+      var sentOk = markSent(ym, nowIso);
+      toast(name + ' を書き出しました' + (sentOk ? '' : '。' + midMonthNote(ym)));
     });
   });
 }
@@ -3842,8 +3977,8 @@ function exportJdl(){
     var go = function(){
       download(jp.name, jp.bytes, 'text/csv').then(function(ok){
         if (!ok) return;
-        markSent(ym, new Date().toISOString());
-        toast(jp.name + ' を書き出しました');
+        var sentOk = markSent(ym, new Date().toISOString());
+        toast(jp.name + ' を書き出しました' + (sentOk ? '' : '。' + midMonthNote(ym)));
         var w = jdlWarnLines(jp).concat(jp.J.noCode ? ['科目未設定の行が ' + jp.J.noCode + ' 件あります（諸口で出しています）。'] : []);
         if (w.length) setTimeout(function(){ infoDlg(w.join('\n')); }, 300);
       });
@@ -3868,23 +4003,31 @@ function shareFiles(ym, nowIso){
 function canShareFiles(files){
   try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: files })); } catch(e){ return false; }
 }
+/* 共有できる形のファイルを返す。Android の Chrome は .json を共有できないため、だめなら同じ中身を .json.txt にして確かめる。どちらもだめなら null */
+function shareableFiles(files){
+  if (canShareFiles(files)) return files;
+  var alt;
+  try { alt = files.map(function(f){ return /\.json$/.test(f.name) ? new File([f], f.name + '.txt', { type: 'text/plain' }) : f; }); } catch(e){ return null; }
+  return canShareFiles(alt) ? alt : null;
+}
 function shareToOffice(){
   var ym = curMonth;
   withEmptyCheck(ym, function(){
     var nowIso = new Date().toISOString();
     var sf;
     try { sf = shareFiles(ym, nowIso); } catch(e){ sf = null; }
-    if (!sf || !canShareFiles(sf.files)){
+    var sfFiles = sf && shareableFiles(sf.files);
+    if (!sfFiles){
       infoDlg('この端末では共有メニューが使えません。\n下の「JDL取込用 仕訳CSV」「帳簿ファイル」「データファイル」と、設定の「バックアップを書き出す」でファイルを保存して、メールに添付して送ってください。');
       return;
     }
     var pre = state.settings.shopCode ? Promise.resolve(true) : confirmDlg('商号コードが未設定です。事務所に確認してください。\nこのまま送りますか？', '送る');
     pre.then(function(go){
       if (!go) return;
-      navigator.share({ files: sf.files, title: sf.meta.title, text: sf.meta.text }).then(function(){
+      navigator.share({ files: sfFiles, title: sf.meta.title, text: sf.meta.text }).then(function(){
         markBackupAll(sf.bk.roleKeys, nowIso);
-        markSent(ym, nowIso);
-        toast('送付済みにしました（' + warekiYm(ym) + '分・バックアップ込み）');
+        if (markSent(ym, nowIso)) toast('送付済みにしました（' + warekiYm(ym) + '分・バックアップ込み）');
+        else toast('送りました（' + warekiYm(ym) + '分・バックアップ済み）。' + midMonthNote(ym));
         if (!sf.jp.bytes || sf.jp.replaced) setTimeout(function(){ infoDlg(jdlWarnLines(sf.jp).join('\n')); }, 300);
       }, function(err){
         if (err && err.name === 'AbortError') return;
@@ -3895,12 +4038,18 @@ function shareToOffice(){
 }
 /* ---------- USBメモリへ保存（ネット不要）：共有メニューが files を扱える端末（iPad など）は共有メニュー（「ファイルに保存」でUSBを選べる）、
    できなければふつうのダウンロード。保存できたら true で終わる Promise ---------- */
+/* 二度押し：1回目の保存画面が開いているあいだの2回目は何もしない（2回目が「保存できた」扱いにならないように） */
+var usbBusyAt = 0, usbBusyName = '';
 function saveToUsb(name, bytes, mime){
+  if (name === usbBusyName && Date.now() - usbBusyAt < 1500) return Promise.resolve(false);
+  usbBusyAt = Date.now(); usbBusyName = name;
   var file = null;
   try { file = new File([bytes], name, { type: mime }); } catch(e){ file = null; }
   if (file && canShareFiles([file])){
-    return navigator.share({ files: [file] }).then(function(){ return 'share'; }, function(err){
+    return navigator.share({ files: [file] }).then(function(){ usbBusyAt = 0; return 'share'; }, function(err){
+      usbBusyAt = 0;
       if (err && err.name === 'AbortError') return false;
+      if (err && err.name === 'InvalidStateError'){ toast('保存の画面がもう開いています。閉じてから、もう一度押してください', true); return false; }
       logError('usb share: ' + (err && (err.name + ' ' + err.message)), 0);
       return dl();
     });
@@ -3919,7 +4068,8 @@ function monthZip(ym, nowIso){
   list.push({ name: sf.bk.meta.fileName, data: sf.bk.content });
   return { name: exportFileBase(role, ym, state.settings.shopCode) + '.zip', bytes: buildZip(list, new Date(nowIso)), sf: sf };
 }
-function saveMonthZip(ymArg, onDone){
+/* backupOnly：新しい版の案内帯から（更新前の保存）。バックアップ済みにだけして、送付済みにはしない */
+function saveMonthZip(ymArg, onDone, backupOnly){
   var ym = typeof ymArg === 'string' && validYm(ymArg) ? ymArg : curMonth;
   withEmptyCheck(ym, function(){
     var nowIso = new Date().toISOString(), z;
@@ -3930,8 +4080,10 @@ function saveMonthZip(ymArg, onDone){
       saveToUsb(z.name, z.bytes, 'application/zip').then(function(ok){
         if (!ok) return;
         markBackupAll(z.sf.bk.roleKeys, nowIso);
-        markSent(ym, nowIso);
-        toast('保存して、送付済み・バックアップ済みにしました（' + warekiYm(ym) + '分）' + (ok === 'download' ? USB_DL_NOTE : ''));
+        var dlNote = ok === 'download' ? USB_DL_NOTE : '';
+        if (backupOnly === true) toast('保存しました（' + warekiYm(ym) + '分・バックアップ済み）' + dlNote);
+        else if (markSent(ym, nowIso)) toast('保存して、送付済み・バックアップ済みにしました（' + warekiYm(ym) + '分）' + dlNote);
+        else toast('保存しました（' + warekiYm(ym) + '分・バックアップ済み）' + dlNote + '。' + midMonthNote(ym));
         if (!z.sf.jp.bytes || z.sf.jp.replaced) setTimeout(function(){ infoDlg(jdlWarnLines(z.sf.jp).join('\n')); }, 300);
         if (typeof onDone === 'function') onDone(ok);
       });
@@ -4046,7 +4198,8 @@ function sendBug(){
   var text = bugText(), d = new Date(), nowIso = d.toISOString(), bk, files = null;
   try { bk = backupPack(d, nowIso); files = [new File([bk.content], bk.meta.fileName, { type: 'application/json' })]; } catch(e){ files = null; }
   var title = mailTag(state.settings.shopCode) + APP_NAME + ' 不具合の連絡';
-  if (files && canShareFiles(files)){
+  files = files && shareableFiles(files);
+  if (files){
     navigator.share({ files: files, title: title, text: text }).then(function(){
       closeBug(); toast('事務所へ送りました。ありがとうございます');
     }, function(err){
@@ -4117,7 +4270,7 @@ function showUpdateBar(){ $('updBar').classList.remove('hidden'); renderUpdBar()
 function updSaveUsb(){
   var ym = updSaveYm();
   if (!ym){ renderUpdBar(); return; }
-  saveMonthZip(ym, function(){ updJust = true; renderUpdBar(); });
+  saveMonthZip(ym, function(){ updJust = true; renderUpdBar(); }, true);
 }
 function swEligible(){
   var host = String(location.hostname || '');
@@ -4222,6 +4375,7 @@ var HELP_TROUBLE = [
   '<b>更新はたまに</b>：ときどきネットにつないで、設定の「バージョン」の「更新を確認する」を押します。新しい版があれば画面の上に案内が出ます（記録は消えません）。',
   '<b>新しい版が出たら</b>：切り替える前に、画面の上の「USBに保存する」を押して今の記録をUSBメモリに保存してから、「新しい版に切り替える」を押します。',
   '<b>言葉の意味</b>：「科目」＝何のお金か（売上・仕入など。事務所では「相手科目」と呼びます）。「内容」＝何に使ったか（事務所では「摘要」と呼びます）。「入金」＝お金が入る、「出金」＝お金が出る。',
+  '<b>ちがう日に入れてしまいそう</b>：今日ではない日を見ているときは、保存ボタンに「12/20（日）の記録として保存する」のように日付が出ます。今日に戻るには、日付の下の「今日へ戻る」を押します。',
   '<b>それでも困ったら</b>：設定の「事務所に不具合を伝える」を押すか、事務所に連絡してください。'
 ];
 var HELP = {
@@ -4229,7 +4383,7 @@ var HELP = {
     lead: 'このタブレットは「小口現金用」（お店のレジ）です。',
     daily: [
       '<b>入力</b>：レジのお金が出入りしたら、そのつど記録します。#INPUT#',
-      '<b>1日の終わりに締める</b>：「今日」画面の「今日のレジを締める」を1回押します。レジに残しておく金額（基準額。78,000円など）より多い分は「小口から現金へ」として自動で記録されるので、その金額をレジから出して、オーナー用の現金へ移します。足りないと出たら、お金の数え間違いや記録もれを確かめます。締めたあとに記録を足したときは「締めを解除」して締め直します。'
+      '<b>1日の終わりに締める</b>：「今日」画面の「今日のレジを締める」を1回押します。レジに残しておく金額（基準額。78,000円など）より多い分は「小口から現金へ」として自動で記録されるので、その金額をレジから出して、オーナー用の現金へ移します。足りないと出たら、お金の数え間違いや記録もれを確かめます。締めたあとに記録を足したときは「締めを解除」して締め直します。締め忘れた日があると、次の日の「今日」画面に案内が出ます。'
     ]
   },
   '111': {
@@ -4241,7 +4395,8 @@ var HELP = {
   }
 };
 var HELP_MONTH = [
-  '<b>月末にUSBで渡す</b>：月が変わると「今日」画面に「先月分をUSBに保存しましょう」が出ます。USBメモリを差して「先月分を保存する」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。「月表示」の「今月分をまとめて保存（USBメモリ用）」でも同じです。',
+  '<b>月末にUSBで渡す</b>：月が変わると「今日」画面に「先月分をUSBに保存しましょう」が出ます。USBメモリを差して「先月分を保存する」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。「月表示」で「◀ 前月」を押して先月を表示し、「まとめて保存」を押しても同じです。',
+  '<b>「送付済み」になるとき</b>：月が終わってから（次の月に入ってから）その月の分を保存すると「送付済み」になり、案内が消えます。月の途中で保存したときはバックアップとして残るだけで、「送付済み」にはなりません。月が終わったら、もう一度保存して事務所へ渡します。',
   '<b>USBメモリを事務所へ渡す</b>：事務所に渡すファイルとバックアップ（記録の控え）が1つのファイルに入っています。ネットにつながっていれば、「月表示」の「ほかの渡し方」から「事務所へ送る」で Gmail などで送ることもできます。',
   '<b>バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。「今日」画面に注意が出たら、「USBに保存」を押します。'
 ];
@@ -4341,7 +4496,8 @@ function renderBackupLines(){
     persistState ? 'この端末のブラウザは、空き容量が少ないときなどにデータを自動で消すことがあります。月1回のバックアップを必ず続けてください。' : '';
 }
 function renderBackupWarn(){
-  var msg = backupNudge(state, new Date());
+  /* 月の保存の案内が出ているときは、それでバックアップも済むので重ねて出さない */
+  var msg = monthEndInfo() ? '' : backupNudge(state, new Date());
   $('bkWarn').classList.toggle('hidden', !msg);
   $('bkWarnMsg').textContent = msg;
 }
@@ -4359,7 +4515,8 @@ function shareBackup(){
   var d = new Date(), nowIso = d.toISOString();
   var bk = backupPack(d, nowIso), m = bk.meta, files;
   try { files = [new File([bk.content], m.fileName, { type: 'application/json' })]; } catch(e){ files = null; }
-  if (!files || !canShareFiles(files)){
+  files = files && shareableFiles(files);
+  if (!files){
     /* 共有メニューが無い端末（PC のブラウザなど）はファイルとして保存する */
     doBackup().then(function(ok){
       if (ok) infoDlg('この端末では共有メニューが使えないため、バックアップをファイルとして保存しました（' + m.fileName + '）。\nメールに添付して事務所（または自分）宛てに送ってください。');
@@ -4387,8 +4544,14 @@ function doRestoreFile(file){
   if (file.size > MAX_BACKUP_BYTES){ infoDlg('ファイルが大きすぎます（30MBまで）。このアプリのバックアップファイルか確認してください。'); return; }
   var rd = new FileReader();
   rd.onload = function(){
-    var obj;
-    try { obj = JSON.parse(rd.result); } catch(e){ infoDlg('ファイルを読めませんでした（JSONではありません）。'); return; }
+    var obj, u8 = new Uint8Array(rd.result), zip = readZip(u8);
+    if (zip){
+      /* 「まとめて保存」の ZIP：中のバックアップを使う */
+      var hit = zip.filter(function(x){ return /_backup_\d{8}\.json$/.test(x.name); })[0];
+      if (!hit || !hit.data){ infoDlg(hit ? 'このZIPファイルは作り直されていて、そのままでは読めません。\nファイルアプリで開いて、中の「' + cleanStr(hit.name, 80) + '」を選んでください。' : 'このZIPファイルの中に、バックアップが見つかりませんでした。'); return; }
+      u8 = hit.data;
+    }
+    try { obj = JSON.parse(new TextDecoder('utf-8').decode(u8)); } catch(e){ infoDlg('このアプリのバックアップファイルではありません。'); return; }
     function okData(v){ return isObj(v) && isObj(v.settings) && Array.isArray(v.entries); }
     if (!isObj(obj) || !isBackupFormat(obj.format)){
       infoDlg('このアプリのバックアップファイルではありません。'); return;
@@ -4437,12 +4600,13 @@ function doRestoreFile(file){
         infoDlg(lsErr === 'quota' ? '保存容量が足りず、復元できませんでした。今のデータはそのままです。' : 'この端末では保存できないため、復元できませんでした。今のデータはそのままです。');
         return;
       }
+      setupDone();
       state = load(role); applyRole(); render();
       if (ok2) toast('復元しました（' + ROLES[role].label + '・' + clean.entries.length + '件）');
     });
   };
   rd.onerror = function(){ toast('ファイルを読めませんでした', true); };
-  rd.readAsText(file);
+  rd.readAsArrayBuffer(file);
 }
 
 /* ---------- 金額入力のカンマ整形（設定画面） ---------- */
@@ -4479,8 +4643,9 @@ function bind(){
   $('openWizard').onclick = openWizard;
   $('wzNext').onclick = wizardNext;
   $('wzBack').onclick = wizardBack;
-  $('wzClose').onclick = closeWizard;
-  $('wzLater').onclick = closeWizard;
+  $('wzClose').onclick = wizardLater;
+  $('wzLater').onclick = wizardLater;
+  $('setupBtn').onclick = openWizard;
   bindAmount($('wzBal')); bindAmount($('wzFloat'));
   ['wzBal', 'wzMail', 'wzFloat'].forEach(function(id){ $(id).addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !ev.isComposing){ ev.preventDefault(); wizardNext(); } }); });
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function(b){
@@ -4498,6 +4663,10 @@ function bind(){
     ev.preventDefault(); ev.stopPropagation(); li.click();
   });
   $('receiveBtn').onclick = openReceive;
+  $('closeTodoBtn').onclick = function(){
+    var t = closeTodoInfo(); if (!t) return;
+    curDate = t.date; render(); scrollToEl($('closeBox'));
+  };
   $('dayList').onclick = function(ev){
     var li = ev.target.closest('li[data-id]'); if (!li) return;
     var e = state.entries.find(function(x){ return x.id === li.getAttribute('data-id'); });
@@ -4562,7 +4731,7 @@ function bind(){
   $('helpOpen2').onclick = openHelp;
   $('helpClose').onclick = closeHelp;
   $('helpBox').addEventListener('click', function(ev){ if (ev.target === $('helpBox')) closeHelp(); });
-  $('monthEndBtn').onclick = function(){ saveMonthZip(prevMonthYm()); };
+  $('monthEndBtn').onclick = function(){ var mi = monthEndInfo(); if (mi) saveMonthZip(mi.ym); };
   $('qDoneFix').onclick = function(){
     var e = lastSaved && state.entries.find(function(x){ return x.id === lastSaved; });
     if (e) openSheet(e.type, e); else hideDone();
@@ -4606,7 +4775,7 @@ function bind(){
     var d = $('stOpenDate').value;
     if (!d || !validInputDate(d)){ toast('開始日を選んでください（' + DATE_RANGE_MSG + '）', true); return; }
     state.settings.openDate = d; state.settings.openBal = parseAmount($('stOpenBal').value, MAX_BALANCE);
-    save(); render(); toast('繰越残高を保存しました');
+    touchCarry(ymOf(d)); setupDone(); save(); render(); toast('繰越残高を保存しました');
   };
   $('saveFloat').onclick = function(){
     var n = parseAmount($('stFloat').value, MAX_AMOUNT);
@@ -4682,7 +4851,7 @@ function bind(){
       else if (roleChangeOpen()) closeRoleChange();
       else if (helpOpen()) closeHelp();
       else if (bugOpen()) closeBug();
-      else if (wizardOpen()) closeWizard();
+      else if (wizardOpen()) wizardLater();
       else if (carryOpen()) closeCarry();
       else if (sheetOpen()) closeSheet();
       return;
@@ -4750,6 +4919,10 @@ function refreshToday(){
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') refreshToday(); });
 window.addEventListener('focus', refreshToday);
 window.addEventListener('pageshow', refreshToday);
+/* 画面をつけたままの端末：10分さわっていなければ、1分ごとの確認で新しい日付にする（入力の途中では変えない） */
+var lastAct = Date.now();
+['pointerdown', 'keydown', 'input'].forEach(function(n){ document.addEventListener(n, function(){ lastAct = Date.now(); }, true); });
+setInterval(function(){ if (Date.now() - lastAct > 600000 && !sheetOpen() && !voice.rec) refreshToday(); }, 60000);
 
 /* ---------- start ---------- */
 $('appVer').textContent = 'v' + APP_VERSION;

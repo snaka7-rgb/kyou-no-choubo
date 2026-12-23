@@ -4,17 +4,21 @@
      （stale-while-revalidate）。記録データは localStorage にあり、ここでは一切扱わない
    - キャッシュできたら画面に「choubo-cached」を送る（設定の「オフラインで使う準備ができました」）
    - 画面の「更新を確認する」からの「choubo-check」で index.html を取り直して比べ、結果を返す（画面は CSP で通信しないため） */
-var VERSION = '3.3';
+var VERSION = '3.4';
 var CACHE_PREFIX = 'kyou-no-choubo-';
 var CACHE = CACHE_PREFIX + 'v' + VERSION;
 var PAGE = new URL('index.html', self.registration.scope).href;
 var ROOT = self.registration.scope;
 
+/* index.html を取れなかったら install を失敗させる（途中で電波が切れても、前の版とそのキャッシュが残り、オフラインで開ける。次に開いたときにやり直す） */
 self.addEventListener('install', function(ev){
   ev.waitUntil(
     caches.open(CACHE).then(function(c){
-      return fetch(PAGE, { cache: 'no-cache' }).then(function(res){ if (res.ok) return c.put(PAGE, res).then(cachedNote); });
-    }).catch(function(){}).then(function(){ return self.skipWaiting(); })
+      return fetch(PAGE, { cache: 'no-cache' }).then(function(res){
+        if (!res.ok) throw new Error('index.html ' + res.status);
+        return c.put(PAGE, res).then(cachedNote);
+      });
+    }).then(function(){ return self.skipWaiting(); })
   );
 });
 
