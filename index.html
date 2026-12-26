@@ -315,6 +315,15 @@ table.ledger tr.carry-row td.cm{white-space:normal}
 .mic.off{opacity:.35}
 #updStat{margin:8px 0 10px;font-weight:600}
 #updStat:empty{display:none}
+#autoBar{background:#fff;color:var(--ink);font-size:14px;padding:4px 12px;border-bottom:1px solid var(--line);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;justify-content:center}
+#autoBar.ok span{color:var(--ok);font-weight:700}
+#autoBar.ng{background:var(--warn-bg)} #autoBar.ng span{color:var(--warn);font-weight:700}
+#autoBar button{border:1px solid var(--role);background:#fff;color:var(--role);border-radius:8px;min-height:44px;padding:6px 14px;font-size:15px;font-weight:700}
+.res-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;margin-top:8px}
+.res-item span{flex:1}
+.res-item .btn,#autoCard .row .btn{margin-top:0}
+#autoCard .row{flex-wrap:wrap}
+.keep-ok{margin:10px 0 0;color:var(--ok);font-weight:700}
 #bkWarn .row{flex-wrap:wrap}
 #bkWarn .row .btn{margin-top:0}
 .ledger-foot{display:flex;justify-content:flex-end;gap:14px;flex-wrap:wrap;margin:10px 4px 0;font-size:14px}
@@ -478,6 +487,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     </nav>
   </div>
   <div id="storeWarn" class="hidden" role="alert"></div>
+  <div id="autoBar" class="hidden" role="status" aria-live="polite"><span id="autoMsg"></span><button type="button" id="autoBtn" class="hidden"></button></div>
   <div id="updBar" class="hidden" role="status" aria-live="polite">
     <p id="updMsg">新しい版があります。切り替える前に、念のため今の記録をUSBメモリに保存しておきましょう。</p>
     <div class="upd-row">
@@ -520,6 +530,12 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <h2 id="monthEndTitle">先月分をUSBに保存しましょう</h2>
       <p id="monthEndMsg"></p>
       <button type="button" class="btn" id="monthEndBtn">先月分を保存する</button>
+    </div>
+
+    <div class="card monthend hidden" id="autoCard" role="status">
+      <h2>USBメモリに自動で保存できます</h2>
+      <p>USBメモリを差して、保存するフォルダを1回だけ選んでください。あとは記録するたびに、控えが自動でUSBメモリに保存されます。ネットは要りません。</p>
+      <div class="row"><button type="button" class="btn small" id="autoCardPick">フォルダを選ぶ</button><button type="button" class="btn small sub" id="autoCardLater">あとで</button></div>
     </div>
 
     <div class="card hidden" id="bkWarn" style="background:var(--warn-bg);color:var(--warn)">
@@ -658,7 +674,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="sec-h">お店の人が使う設定</div>
     <div class="card">
       <h2>使い方</h2>
-      <p style="margin:0 0 10px">わからないときは、画面の右上の「？ 使い方」を押すと、毎日やること・月末にやること・困ったときを見られます。データはこのタブレットの中だけに保存され、インターネットには送られません。</p>
+      <p style="margin:0 0 10px">わからないときは、画面の右上の「？ 使い方」を押すと、毎日やること・月末にやること・困ったときを見られます。データはこのタブレットと、保存先に選んだUSBメモリだけに保存され、インターネットには送られません。</p>
       <button type="button" class="btn sub" id="helpOpen2">使い方を開く</button>
     </div>
     <div class="card">
@@ -698,7 +714,14 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     </div>
     <div class="card">
       <h2>バックアップ（記録の控え）</h2>
-      <p class="muted" style="margin-top:-4px">タブレットが壊れたときに記録を戻すための控えです。月末の「まとめて保存」で一緒に保存されるので、ふだんはそれで大丈夫です。タブレットを替える前には、ここで保存してください。</p>
+      <p class="muted" style="margin-top:-4px">タブレットが壊れたときに記録を戻すための控えです。月末の「まとめて保存」でも一緒に保存されます。</p>
+      <div id="autoSet" class="hidden">
+        <p style="margin:0 0 8px"><b>USBメモリへの自動保存</b>：<span id="autoSetMsg"></span></p>
+        <button class="btn" id="autoPick" type="button">自動で保存するフォルダを選ぶ</button>
+        <button class="btn sub hidden" id="autoOff" type="button">自動保存をやめる</button>
+        <p class="muted" style="margin:6px 0 14px">USBメモリの中に「控え」などのフォルダを作って選んでください。日ごとに1つのファイルになり、1か月分が残ります。USBメモリが抜けている間はタブレットの中に記録し、差すとまとめて保存します。</p>
+      </div>
+      <p class="muted hidden" id="autoNo" style="margin:0 0 12px">このタブレット（またはブラウザ）は、USBメモリへの自動保存に対応していません。1日の終わりに、下のボタンで保存してください（レジ用は、締めたあとにもボタンが出ます）。</p>
       <p class="bkline" id="bkLine"></p>
       <p class="muted" id="persistLine" style="margin:-4px 0 10px"></p>
       <button class="btn" id="backupUsbBtn">バックアップをUSBに保存</button>
@@ -767,6 +790,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <h2>バックアップの書き出し・復元</h2>
       <p class="muted" style="margin-top:-4px">タブレットを替えたときやデータが消えたときに、バックアップのファイルから記録を戻します。月末に「まとめて保存」したZIPファイルも、そのまま選べます。復元すると、このタブレットの今の記録は置き換わります。</p>
       <button class="btn sub" id="backupBtn">バックアップを書き出す（JSON）</button>
+      <button class="btn danger" id="resOpen" type="button">日ごとの控えから戻す</button>
       <button class="btn danger" id="restoreBtn">バックアップから復元する</button>
       <input type="file" id="restoreFile" accept=".json,.zip,.txt,application/json,application/zip,text/plain" class="hidden">
     </div>
@@ -924,7 +948,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
 <div class="overlay hidden" id="wizard">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wzTitle">
     <div class="sheet-head"><h2 id="wzTitle">はじめに</h2><button id="wzClose" type="button">あとで</button></div>
-    <div class="wz-steps" id="wzSteps" aria-hidden="true"></div>
+        <div class="wz-steps" id="wzSteps" aria-hidden="true"></div>
     <div class="wz-step" data-step="date">
       <h3>① 使い始める日</h3>
       <p class="muted">この日の朝の残高を次で入れます。ふつうは今日のままで大丈夫です。</p>
@@ -952,6 +976,7 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
       <button type="button" class="btn" id="wzNext">次へ</button>
     </div>
     <button type="button" class="wz-later" id="wzLater">あとで設定する（事務所に設定してもらう場合）</button>
+    <button type="button" id="wzRes" style="display:block;margin:4px auto 0;border:0;background:transparent;color:var(--sub);text-decoration:underline;min-height:44px;font-size:15px">タブレットを交換した方：前の記録を戻す</button>
   </div>
 </div>
 
@@ -994,7 +1019,19 @@ textarea.in.ta{width:100%;border:1px solid var(--line);border-radius:10px;paddin
     <div class="sheet-head"><h2 id="helpTitle">使い方</h2><button id="helpClose" type="button">閉じる</button></div>
     <p style="margin:0 0 4px;font-weight:600" id="helpLead"></p>
     <div class="help-sec" id="helpList"></div>
-    <p class="muted" style="margin:14px 0 0">データはこのタブレットの中だけに保存され、インターネットには送られません。もう一方の役割のデータは、そちらのタブレットにあります。</p>
+    <p class="muted" style="margin:14px 0 0">データはこのタブレットと、保存先に選んだUSBメモリだけに保存され、インターネットには送られません。もう一方の役割のデータは、そちらのタブレットにあります。</p>
+  </div>
+</div>
+
+<!-- 控えから戻す -->
+<div class="overlay hidden" id="resBox">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="sheet-head"><h2 id="resTitle">控えから記録を戻す</h2><button id="resClose" type="button">閉じる</button></div>
+    <button type="button" class="btn hidden" id="resUsb">USBメモリのフォルダを開く</button>
+    <p class="muted hidden" id="resUsbNote" style="margin:6px 0 10px">これから入れる記録の控えも、選んだフォルダに自動で保存します。</p>
+    <button type="button" class="btn sub" id="resFile">控えのファイルを選ぶ</button>
+    <h3 id="resHead"></h3>
+    <div id="resList" role="status"></div>
   </div>
 </div>
 
@@ -1011,8 +1048,9 @@ var EXPORT_FORMAT = 'choubo-export';
 var BACKUP_FORMAT = 'choubo-backup';
 /* 復元で受け付けるバックアップの format（新形式と、旧版の「<コード>-suitocho-backup」） */
 function isBackupFormat(f){ return typeof f === 'string' && (f === BACKUP_FORMAT || /-suitocho-backup$/.test(f)); }
-var APP_VERSION = '3.4';
+var APP_VERSION = '3.5';
 var APP_HISTORY = [
+  ['3.5', 'ネットなしのまま、記録の控えが自動で残るようになりました。USBメモリのフォルダを最初に1回選ぶと、記録するたびに自動で保存します（Android・パソコン）。iPad は、レジを締めたあとのボタン1つで保存できます。タブレットの中にも日ごとの控えが残ります'],
   ['3.4', '締め忘れた日や、保存し忘れた月をお知らせします。月の途中で保存しても「送付済み」になりません。今日ではない日に入れるときは、保存ボタンに日付が出ます。月末に保存したファイルから、そのまま記録を戻せます'],
   ['3.3', '新しい版に切り替える前に、USBメモリへの保存を案内'],
   ['3.2', '初めての人でも迷わないように画面と言葉を見直し（今日画面に①②③の順番と「次にやること」、保存後に「✓ 記録しました」、月が変わったら先月分のUSB保存の案内、右上の「？ 使い方」、専門用語を平易に、設定を「お店の人」と「事務所向け」に分けて事務所向けは折りたたみ、エラーの案内を「どうすればいいか」まで）'],
@@ -1608,8 +1646,8 @@ function backupAllMeta(d, officeMail, roleKeys, code){
     text: label + '（' + names + '）の全データと設定のバックアップです。復元するときは設定の『バックアップから復元する』でこのファイルを選びます。' + (mail ? '\n宛先：' + mail : '')
   };
 }
-var BACKUP_STALE_DAYS = 30;
-/* 前回バックアップの表示（'2026/11/06 18:30'）と、30日以上前・未実施なら stale */
+var BACKUP_STALE_DAYS = 7;
+/* 前回バックアップの表示（'2026/11/06 18:30'）と、7日以上前・未実施なら stale */
 function backupStatus(lastIso, now){
   if (!lastIso) return { label: 'まだ取っていません', stale: true, days: null };
   var d = new Date(lastIso);
@@ -1618,18 +1656,18 @@ function backupStatus(lastIso, now){
   var days = Math.floor((now.getTime() - d.getTime()) / 86400000);
   return { label: label, stale: days >= BACKUP_STALE_DAYS, days: days };
 }
-/* 今日画面の注意：記録があり、前回から30日以上（未実施なら最初の記録から7日以上）たったら文言を返す。不要なら '' */
+/* 今日画面の注意：記録があり、最後の保存のあとに記録が変わっていて、前回から7日以上（未実施なら最初の記録から7日以上）たったら文言を返す。不要なら '' */
 function backupNudge(state, now){
-  if (!state.entries.length) return '';
+  if (!state.entries.length || savedSinceChange([state])) return '';
   var b = backupStatus(state.lastBackup, now);
   if (b.days === null){
     var first = Infinity;
     state.entries.forEach(function(e){ var c = e.createdAt || 0; if (c < first) first = c; });
     if (now.getTime() - first < 7 * 86400000) return '';
-    return 'まだバックアップを取っていません。タブレットの故障や買い替えでデータが消えないよう、月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
+    return 'まだバックアップを取っていません。タブレットの故障や買い替えでデータが消えないよう、『USBに保存』を押して、控えを保存してください。';
   }
   if (!b.stale) return '';
-  return '前回のバックアップから ' + b.days + ' 日たっています（' + b.label + '）。月末に『まとめて保存』でUSBに保存するか、バックアップを送ってください。';
+  return '前回のバックアップから ' + b.days + ' 日たっています（' + b.label + '）。『USBに保存』を押して、控えを保存してください。';
 }
 /* 「事務所へ送る」（共有メニュー）用のファイル名・件名・本文 */
 /* extraLines：本文に足す行（仕訳CSVの照合用の合計など） */
@@ -2481,6 +2519,7 @@ var saveFailed = false, saveFailAt = 0;
 function save(){
   dataVer++;
   var ok = lsSet(KEY_DATA + role, JSON.stringify(state));
+  autoSoon(1200);
   var w = $('storeWarn');
   if (ok){
     if (saveFailed){ saveFailed = false; w.classList.add('hidden'); toast('保存できました'); }
@@ -2557,6 +2596,7 @@ function pickRole(r){
   closeChooser();
   tab = 'today'; curDate = today; curMonth = ymOf(today); ledgerMonth = ymOf(today);
   applyRole(); render();
+  autoSoon(1200);
   if (brokenNotice){ var bn = brokenNotice; brokenNotice = ''; infoDlg(bn); }
   else if (isFreshState(state)) openWizard();
   else if (changed) toast('このタブレットを' + ROLES[r].label + 'にしました');
@@ -2766,6 +2806,8 @@ function renderCloseBox(info){
     if (c.diff < 0) html += '<p style="margin:6px 0 0">' + bs + 'より <b>' + fmt(-c.diff) + '円</b> 不足</p>';
     if (c.diff > 0) html += '<div class="warnline">締めたあとに記録が増えて、レジが' + bs + 'より ' + fmt(c.diff) + '円 多くなっています。「締めを解除」してから、もう一度締め直してください。</div>';
     else if (closeChanged(state.entries, state.settings, curDate, closed)) html += '<div class="warnline">締めたあとに記録が変わって、締めたときの金額（' + fmt(closed.end) + '円）と合わなくなっています。「締めを解除」してから、もう一度締め直してください。</div>';
+    if (savedSinceChange([withAuto(state, role)])) html += '<p class="keep-ok">✓ 控えは保存してあります</p>';
+    else if (!autoWorking()) html += '<button type="button" class="btn" id="closeKeep" style="margin-top:12px">' + (curDate === today ? '今日の' : '') + '控えをUSBに保存する</button>';
     html += '<div style="margin-top:12px;text-align:right"><button class="btn sub small" id="closeBtn">締めを解除する（やり直す）</button></div>';
   } else if (curDate > today){
     box.classList.remove('done');
@@ -2788,6 +2830,7 @@ function renderCloseBox(info){
     if (!info.counted) html += '<div class="warnline">使い始めた日より前の日は締められません。日付を確かめてください。</div>';
   }
   box.innerHTML = html;
+  var ck = $('closeKeep'); if (ck) ck.onclick = saveBackupUsb;
   var cb = $('closeBtn'); if (cb) cb.onclick = function(){ if (closed) doUnclose(); else doClose(); };
 }
 function doClose(){
@@ -4242,7 +4285,7 @@ var updJust = false;
 function updSaveYm(){ return pickSaveYm(state.entries, ymOf(today)); }
 function updBackedUp(){
   var list = [];
-  ['111', '112'].forEach(function(r){ var x = r === role ? state : otherRawState(r); if (x) list.push(x); });
+  ['111', '112'].forEach(function(r){ var x = r === role ? state : otherRawState(r); if (x) list.push(withAuto(x, r)); });
   return savedSinceChange(list);
 }
 function updMode(){
@@ -4383,14 +4426,16 @@ var HELP = {
     lead: 'このタブレットは「小口現金用」（お店のレジ）です。',
     daily: [
       '<b>入力</b>：レジのお金が出入りしたら、そのつど記録します。#INPUT#',
-      '<b>1日の終わりに締める</b>：「今日」画面の「今日のレジを締める」を1回押します。レジに残しておく金額（基準額。78,000円など）より多い分は「小口から現金へ」として自動で記録されるので、その金額をレジから出して、オーナー用の現金へ移します。足りないと出たら、お金の数え間違いや記録もれを確かめます。締めたあとに記録を足したときは「締めを解除」して締め直します。締め忘れた日があると、次の日の「今日」画面に案内が出ます。'
+      '<b>1日の終わりに締める</b>：「今日」画面の「今日のレジを締める」を1回押します。レジに残しておく金額（基準額。78,000円など）より多い分は「小口から現金へ」として自動で記録されるので、その金額をレジから出して、オーナー用の現金へ移します。足りないと出たら、お金の数え間違いや記録もれを確かめます。締めたあとに記録を足したときは「締めを解除」して締め直します。締め忘れた日があると、次の日の「今日」画面に案内が出ます。',
+      '<b>控えを保存する</b>：USBメモリへの自動保存を使っているときは、何もしなくて大丈夫です（画面の上に「✓ USBに自動保存しました」と出ます）。自動保存がないタブレットでは、締めたあとに出る「今日の控えをUSBに保存する」を押します。'
     ]
   },
   '111': {
     lead: 'このタブレットは「オーナー用」（111 現金）です。',
     daily: [
       '<b>入力</b>：オーナー用の現金が出入りしたら、そのつど記録します。#INPUT#',
-      '<b>レジから受け取ったとき</b>：レジ用のタブレットで締めたときの「小口から現金へ」のお金を受け取ったら、「今日」画面の「レジから受取」を押して、その金額を入れます。'
+      '<b>レジから受け取ったとき</b>：レジ用のタブレットで締めたときの「小口から現金へ」のお金を受け取ったら、「今日」画面の「レジから受取」を押して、その金額を入れます。',
+      '<b>控えを保存する</b>：USBメモリへの自動保存を使っているときは、何もしなくて大丈夫です（画面の上に「✓ USBに自動保存しました」と出ます）。自動保存がないタブレットでは、「今日」画面に案内が出たら「USBに保存」を押します。'
     ]
   }
 };
@@ -4398,7 +4443,7 @@ var HELP_MONTH = [
   '<b>月末にUSBで渡す</b>：月が変わると「今日」画面に「先月分をUSBに保存しましょう」が出ます。USBメモリを差して「先月分を保存する」を押し、保存先にUSBメモリを選びます（iPad は『ファイルに保存』）。「月表示」で「◀ 前月」を押して先月を表示し、「まとめて保存」を押しても同じです。',
   '<b>「送付済み」になるとき</b>：月が終わってから（次の月に入ってから）その月の分を保存すると「送付済み」になり、案内が消えます。月の途中で保存したときはバックアップとして残るだけで、「送付済み」にはなりません。月が終わったら、もう一度保存して事務所へ渡します。',
   '<b>USBメモリを事務所へ渡す</b>：事務所に渡すファイルとバックアップ（記録の控え）が1つのファイルに入っています。ネットにつながっていれば、「月表示」の「ほかの渡し方」から「事務所へ送る」で Gmail などで送ることもできます。',
-  '<b>バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。「今日」画面に注意が出たら、「USBに保存」を押します。'
+  '<b>バックアップ</b>：月末の「まとめて保存」でバックアップも一緒に保存されます。それとは別に、USBメモリへの自動保存（設定の「バックアップ」で選びます）か、1日の終わりの控えの保存もしておくと、タブレットが壊れても直前まで戻せます。'
 ];
 function renderHelp(){
   var h = HELP[role], mk = memoMode() ? 'memo' : 'acct';
@@ -4485,11 +4530,11 @@ function askPersist(){
   } catch(e){ persistState = 'na'; renderBackupLines(); }
 }
 function renderBackupLines(){
-  var b = backupStatus(state.lastBackup, new Date());
+  var b = backupStatus(withAuto(state, role).lastBackup, new Date());
   ['bkLine', 'mBkLine'].forEach(function(id){
     var el = $(id); if (!el) return;
-    el.textContent = '前回のバックアップ：' + b.label + (b.stale ? '（そろそろ取ってください）' : '');
-    el.classList.toggle('stale', b.stale);
+    el.textContent = '前回のバックアップ：' + b.label + (b.stale && !savedSinceChange([withAuto(state, role)]) ? '（そろそろ保存してください）' : '');
+    el.classList.toggle('stale', b.stale && !savedSinceChange([withAuto(state, role)]));
   });
   var pl = $('persistLine');
   if (pl) pl.textContent = persistState === 'yes' ? 'この端末のブラウザは「データを自動で消さない」設定になっています。それでも機種変更や履歴の消去では消えるので、月1回のバックアップは続けてください。' :
@@ -4497,8 +4542,9 @@ function renderBackupLines(){
 }
 function renderBackupWarn(){
   /* 月の保存の案内が出ているときは、それでバックアップも済むので重ねて出さない */
-  var msg = monthEndInfo() ? '' : backupNudge(state, new Date());
+  var msg = monthEndInfo() ? '' : backupNudge(withAuto(state, role), new Date());
   $('bkWarn').classList.toggle('hidden', !msg);
+  renderAuto();
   $('bkWarnMsg').textContent = msg;
 }
 function doBackup(){
@@ -4552,6 +4598,13 @@ function doRestoreFile(file){
       u8 = hit.data;
     }
     try { obj = JSON.parse(new TextDecoder('utf-8').decode(u8)); } catch(e){ infoDlg('このアプリのバックアップファイルではありません。'); return; }
+    applyBackupObj(obj);
+  };
+  rd.onerror = function(){ toast('ファイルを読めませんでした', true); };
+  rd.readAsArrayBuffer(file);
+}
+/* バックアップの中身（ファイル・日ごとの控えで共通）を確かめて復元する */
+function applyBackupObj(obj){
     function okData(v){ return isObj(v) && isObj(v.settings) && Array.isArray(v.entries); }
     if (!isObj(obj) || !isBackupFormat(obj.format)){
       infoDlg('このアプリのバックアップファイルではありません。'); return;
@@ -4595,6 +4648,7 @@ function doRestoreFile(file){
       if (!ok) return;
       /* 先に今のデータを退避（失敗しても続ける） */
       var raw = lsGet(KEY_DATA + role); if (raw) lsSet(KEY_DATA + role + '_before_restore', raw);
+      snapBefore();
       var ok2 = lsSet(KEY_DATA + role, JSON.stringify(clean));
       if (!ok2){
         infoDlg(lsErr === 'quota' ? '保存容量が足りず、復元できませんでした。今のデータはそのままです。' : 'この端末では保存できないため、復元できませんでした。今のデータはそのままです。');
@@ -4603,10 +4657,210 @@ function doRestoreFile(file){
       setupDone();
       state = load(role); applyRole(); render();
       if (ok2) toast('復元しました（' + ROLES[role].label + '・' + clean.entries.length + '件）');
+      autoSoon(500);
     });
+}
+
+/* ---------- 控えの自動保存（v3.5・ネット不要） ----------
+   ① 端末の中：IndexedDB に役割ごと・日ごとに1つ（新しい30日分）。操作ミスやデータの破損に備える
+   ② USBメモリなどのフォルダ：最初に1回選んでもらい、記録のたびに書く（showDirectoryPicker のあるブラウザだけ）
+      ・ファイルは「日にち（1〜31）」ごとに分け、書き込みが途中で切れても前の日までの控えが残る
+      ・ファイル名に端末の印を入れ、ほかのタブレットの控えを上書きしない
+      ・書いたあと読み直して、同じ中身のときだけ「保存しました」にする
+   本体はこれまでどおり localStorage。控えに失敗しても、入力と記録には影響しない */
+var KEY_AUTODEV = KEY_PREFIX + 'auto_dev', KEY_AUTOOK = KEY_PREFIX + 'auto_ok_', KEY_AUTOLATER = KEY_PREFIX + 'auto_later';
+var AUTO_KEEP = 30, AUTO_FILE = /_auto_[a-z0-9]+_\d{2}\.json$/, AUTO_RETRY = 60000;
+/* st：'none'（フォルダ未選択）・'wait'（確認中）・'ok'・'busy'・'ask'（許可が要る）・'gone'（USB が見つからない・書けない） */
+var au = { idb: null, dir: null, st: 'none', timer: null, busy: false, again: false, snap: '', file: '', asked: false, at: '' };
+var autoDev = cleanStr(lsGet(KEY_AUTODEV), 10);
+if (!/^[a-z0-9]{5}$/.test(autoDev)){ autoDev = Math.random().toString(36).slice(2, 7); while (autoDev.length < 5) autoDev += '0'; lsSet(KEY_AUTODEV, autoDev); }
+/* 別のサイトの枠の中（claude.ai の画面など）ではフォルダを選べない */
+function autoCan(){ var top = false; try { top = window.self === window.top; } catch(e){} return top && typeof window.showDirectoryPicker === 'function'; }
+function autoWorking(){ return !!au.dir && (au.st === 'ok' || au.st === 'busy' || au.st === 'wait'); }
+/* lastBackup を、フォルダへの自動保存と比べて新しいほうにした写し（保存データは変えない） */
+function withAuto(s, r){
+  var a = lsGet(KEY_AUTOOK + r), o = {};
+  if (!a || isNaN(new Date(a).getTime()) || (s.lastBackup && new Date(s.lastBackup) >= new Date(a))) return s;
+  Object.keys(s).forEach(function(k){ o[k] = s[k]; }); o.lastBackup = a; return o;
+}
+function idbOpen(){
+  if (!au.idb) au.idb = new Promise(function(res, rej){
+    var q = indexedDB.open(KEY_PREFIX + 'auto', 1);
+    q.onupgradeneeded = function(){ q.result.createObjectStore('kv'); q.result.createObjectStore('snaps', { keyPath: 'id' }); };
+    q.onsuccess = function(){ var d = q.result; d.onclose = d.onversionchange = function(){ try { d.close(); } catch(e){} au.idb = null; }; res(d); };
+    q.onerror = function(){ au.idb = null; rej(q.error); };
+  });
+  return au.idb;
+}
+/* fn(store) の結果（IDBRequest）を、書き込みが確定してから返す */
+function idbDo(name, mode, fn){
+  return idbOpen().then(function(d){ return new Promise(function(res, rej){
+    var t = d.transaction(name, mode), q = fn(t.objectStore(name));
+    t.oncomplete = function(){ res(q && q.result); };
+    t.onerror = t.onabort = function(){ rej(t.error); };
+  }); });
+}
+function autoFail(what, e){ logError('auto ' + what + ': ' + (e && (e.name + ' ' + e.message)), 0); }
+function autoSoon(ms){ clearTimeout(au.timer); au.timer = setTimeout(autoRun, ms); }
+function snapList(r){
+  return idbDo('snaps', 'readonly', function(o){ return o.getAll(IDBKeyRange.bound(r + '|', r + '|\uffff')); })
+    .then(function(l){ return l.sort(function(a, b){ return a.date < b.date ? 1 : -1; }); });
+}
+/* 復元する直前の状態を、その日の控えとは別に残す（ちがう控えを戻してしまったときのため） */
+function snapBefore(){
+  if (isFreshState(state)) return;
+  var now = new Date(), iso = now.toISOString(), day = dateStr(now) + '~' + pad2(now.getHours()) + pad2(now.getMinutes()), roles = {}; roles[role] = state;
+  var x = { id: role + '|' + day, role: role, date: day, at: iso, count: state.entries.length, text: JSON.stringify(buildBackupAll(roles, iso, state.settings.shopCode)) };
+  idbDo('snaps', 'readwrite', function(o){ return o.put(x); }).catch(function(e){ autoFail('before', e); });
+}
+function autoRun(){
+  if (needChoose || isFreshState(state)) { renderAuto(); return; }
+  if (au.busy){ au.again = true; return; }
+  var r = role, body = JSON.stringify(state), key = r + body, now = new Date(), iso = now.toISOString(), day = dateStr(now);
+  if (au.snap === key && (!au.dir || au.file === key)){ if (au.dir && au.st !== 'ok'){ au.st = 'ok'; renderAuto(); } return; }
+  var roles = {}; roles[r] = state;
+  var text = JSON.stringify(buildBackupAll(roles, iso, state.settings.shopCode)), n = state.entries.length;
+  au.busy = true;
+  var step1 = au.snap === key ? Promise.resolve() : idbDo('snaps', 'readwrite', function(o){ return o.put({ id: r + '|' + day, role: r, date: day, at: iso, count: n, text: text }); })
+    .then(function(){ au.snap = key; return snapList(r); })
+    .then(function(l){ var old = l.slice(AUTO_KEEP); return old.length ? idbDo('snaps', 'readwrite', function(o){ old.forEach(function(x){ o.delete(x.id); }); }) : null; })
+    .catch(function(e){ autoFail('snap', e); });
+  step1.then(function(){ return au.dir ? autoWrite(r, text, key, iso, day) : null; }).then(function(){
+    au.busy = false; renderAuto(true);
+    if (au.again){ au.again = false; autoSoon(300); }
+  });
+}
+function autoWrite(r, text, key, iso, day){
+  var dir = au.dir, name = fileCode(state.settings.shopCode) + '_' + r + '_auto_' + autoDev + '_' + day.slice(8) + '.json', fh;
+  return dir.queryPermission({ mode: 'readwrite' }).then(function(p){
+    if (p !== 'granted'){ au.st = 'ask'; return; }
+    if (au.st !== 'ok'){ au.st = 'busy'; renderAuto(); }
+    return dir.getFileHandle(name, { create: true }).then(function(h){ fh = h; return h.createWritable(); })
+      .then(function(w){ return w.write(text).then(function(){ return w.close(); }, function(e){ try { w.abort().catch(function(){}); } catch(x){} throw e; }); })
+      .then(function(){ return fh.getFile(); }).then(function(f){ return f.text(); })
+      .then(function(t){
+        if (t !== text) throw new Error('verify');
+        if (dir !== au.dir) return;
+        au.file = key; au.st = 'ok'; au.at = iso; lsSet(KEY_AUTOOK + r, iso);
+      });
+  }).catch(function(e){
+    if (dir !== au.dir) return;
+    if (e && e.name === 'NotAllowedError'){ au.st = 'ask'; return; }
+    if (au.st !== 'gone') autoFail('file', e);
+    au.st = 'gone';
+  });
+}
+/* 書き込みの許可をもらう（ボタンを押したときだけ呼べる） */
+function autoAsk(){
+  if (!au.dir) return Promise.resolve(false);
+  au.asked = true;
+  return au.dir.requestPermission({ mode: 'readwrite' }).then(function(p){
+    if (p === 'granted'){ au.st = 'wait'; autoSoon(0); return true; }
+    au.st = 'ask'; renderAuto(); return false;
+  }, function(e){ autoFail('ask', e); au.st = 'ask'; renderAuto(); return false; });
+}
+function autoPick(){
+  if (!autoCan()) return Promise.resolve(false);
+  return window.showDirectoryPicker({ id: 'choubo-auto', mode: 'readwrite' }).then(function(h){
+    au.dir = h; au.file = ''; au.st = 'wait'; au.asked = false; renderAuto();
+    return idbDo('kv', 'readwrite', function(o){ return o.put(h, 'dir'); }).catch(function(e){ autoFail('keep', e); toast('フォルダを覚えられませんでした。次に開いたときに、もう一度選んでください', true); })
+      .then(function(){ autoSoon(0); return true; });
+  }, function(e){
+    if (e && e.name === 'AbortError') return false;
+    autoFail('pick', e); toast('フォルダを選べませんでした。USBメモリの中に新しいフォルダを作って、それを選んでください', true); return false;
+  });
+}
+function autoOff(){
+  confirmDlg('USBメモリへの自動保存をやめますか？\n保存済みのファイルはUSBメモリに残ります。', 'やめる').then(function(ok){
+    if (!ok) return;
+    au.dir = null; au.st = 'none'; au.file = '';
+    idbDo('kv', 'readwrite', function(o){ return o.delete('dir'); }).catch(function(e){ autoFail('off', e); });
+    lsSet(KEY_AUTOLATER, '1'); render(); renderAuto();
+  });
+}
+function atLabel(iso){ var d = new Date(iso); return isNaN(d.getTime()) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function renderAuto(withClose){
+  var on = !!au.dir, can = autoCan(), at = au.at || lsGet(KEY_AUTOOK + role) || '', t = '', b = '';
+  if (on){
+    if (au.st === 'ask'){ t = 'USBへの自動保存が止まっています'; b = '再開'; }
+    else if (au.st === 'gone'){ t = 'USBがありません（記録は残っています）'; b = '再保存'; }
+    else if (isFreshState(state)) t = 'USBメモリに自動で保存します';
+    else t = au.st === 'ok' && at ? '✓ USBに自動保存しました ' + atLabel(at) : 'USBメモリに保存しています…';
+  }
+  $('autoBar').classList.toggle('hidden', !on || needChoose);
+  $('autoBar').classList.toggle('ok', au.st === 'ok'); $('autoBar').classList.toggle('ng', !!b);
+  if ($('autoMsg').textContent !== t) $('autoMsg').textContent = t;
+  $('autoBtn').textContent = b; $('autoBtn').classList.toggle('hidden', !b);
+  $('autoSet').classList.toggle('hidden', !can); $('autoNo').classList.toggle('hidden', can);
+  $('autoSetMsg').textContent = on ? t + (au.dir.name ? '（フォルダ：' + au.dir.name + '）' : '') : 'まだ使っていません';
+  $('autoPick').textContent = on ? 'フォルダを選び直す' : '自動で保存するフォルダを選ぶ';
+  $('autoOff').classList.toggle('hidden', !on);
+  $('autoCard').classList.toggle('hidden', on || !can || !au.ready || !state.entries.length || lsGet(KEY_AUTOLATER) === '1');
+  if (withClose === true){ renderBackupLines(); if (tab === 'today') renderCloseBox(dayInfo(state.entries, state.settings, curDate)); if (on){ $('bkWarn').classList.toggle('hidden', !!monthEndInfo() || !backupNudge(withAuto(state, role), new Date())); renderUpdBar(); } }
+}
+/* 控えから戻す画面 */
+var resItems = [];
+function resShow(items, head){
+  resItems = items; $('resHead').textContent = head;
+  $('resList').innerHTML = items.map(function(x, i){
+    return '<div class="res-item"><span><b>' + esc(atLabel(x.at)) + '</b> までの記録<br><span class="muted">' + fmt(x.count) + '件</span></span><button type="button" class="btn small" data-ri="' + i + '">戻す</button></div>';
+  }).join('') || '<p class="muted">' + ROLES[role].label + 'の控えは見つかりませんでした。</p>';
+}
+function openRes(){
+  $('resUsb').classList.toggle('hidden', !autoCan()); $('resUsbNote').classList.toggle('hidden', !autoCan());
+  $('resBox').classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  resShow([], 'このタブレットに残っている控え');
+  snapList(role).then(function(l){ resShow(l, 'このタブレットに残っている控え'); }).catch(function(e){ autoFail('list', e); });
+}
+function closeRes(){ $('resBox').classList.add('hidden'); document.body.style.overflow = ''; }
+function resFolder(){
+  autoPick().then(function(ok){
+    if (!ok) return;
+    $('resHead').textContent = 'USBメモリの控えを読んでいます…'; $('resList').innerHTML = '';
+    var out = [], it = au.dir.values(), seen = 0;
+    function step(){
+      return it.next().then(function(n){
+        if (n.done || seen > 400) return;
+        var h = n.value;
+        if (h.kind !== 'file' || !(AUTO_FILE.test(h.name) || /_backup_\d{8}\.json$/.test(h.name))) return step();
+        seen++;
+        return h.getFile().then(function(f){ return f.size > MAX_BACKUP_BYTES ? '' : f.text(); }).then(function(t){
+          var o = JSON.parse(t), d = o && isBackupFormat(o.format) && isObj(o.roles) && o.roles[role];
+          if (d && Array.isArray(d.entries)) out.push({ at: String(o.savedAt || ''), count: d.entries.length, text: t });
+        }).catch(function(){}).then(step);   /* 壊れたファイルは飛ばす */
+      });
+    }
+    return step().then(function(){
+      out.sort(function(a, b){ return a.at < b.at ? 1 : -1; });
+      resShow(out.slice(0, 62), 'USBメモリの控え（新しい順）');
+    });
+  }).catch(function(e){ autoFail('folder', e); toast('USBメモリの控えを読めませんでした', true); });
+}
+function setupAuto(){
+  $('autoPick').onclick = $('autoCardPick').onclick = autoPick;
+  $('autoCardLater').onclick = function(){ lsSet(KEY_AUTOLATER, '1'); renderAuto(); toast('設定の「バックアップ」から、いつでも選べます'); };
+  $('autoOff').onclick = autoOff;
+  $('autoBtn').onclick = function(){ if (au.st === 'ask') autoAsk().then(function(ok){ if (!ok) toast('許可されませんでした。直らないときは、設定の「フォルダを選び直す」を押してください', true); }); else autoSoon(0); };
+  $('resOpen').onclick = openRes; $('resClose').onclick = closeRes; $('resUsb').onclick = resFolder;
+  $('resFile').onclick = function(){ closeRes(); $('restoreBtn').click(); };
+  $('wzRes').onclick = function(){ wizardLater(); openRes(); };
+  $('resList').onclick = function(ev){
+    var b = ev.target.closest('button[data-ri]'), x = b && resItems[+b.getAttribute('data-ri')]; if (!x) return;
+    var o; try { o = JSON.parse(x.text); } catch(e){ toast('この控えは壊れていて読めません。別の日を選んでください', true); return; }
+    closeRes(); applyBackupObj(o);
   };
-  rd.onerror = function(){ toast('ファイルを読めませんでした', true); };
-  rd.readAsArrayBuffer(file);
+  /* 開き直すと許可が切れるブラウザ：最初の「保存する」「締める」を押したときに、一緒に許可をもらう（1回だけ） */
+  document.addEventListener('click', function(ev){
+    if (au.st !== 'ask' || au.asked || !ev.target.closest) return;
+    if (ev.target.closest('#qSave,#fSave,#closeBtn')) autoAsk();
+  }, true);
+  document.addEventListener('visibilitychange', function(){ autoSoon(0); });
+  setInterval(function(){ if (au.dir && au.st === 'gone') autoRun(); }, AUTO_RETRY);
+  renderAuto();
+  idbDo('kv', 'readonly', function(o){ return o.get('dir'); }).then(function(h){
+    if (h && autoCan() && !au.dir){ au.dir = h; au.st = 'wait'; }
+    au.ready = true; renderAuto(); autoSoon(0);
+  }).catch(function(e){ autoFail('open', e); au.ready = true; renderAuto(); });
 }
 
 /* ---------- 金額入力のカンマ整形（設定画面） ---------- */
@@ -4844,6 +5098,7 @@ function bind(){
   $('restoreFile').onchange = function(){ if (this.files && this.files[0]) doRestoreFile(this.files[0]); };
 
   document.addEventListener('keydown', function(ev){
+    if (!$('resBox').classList.contains('hidden') && $('confirmBox').classList.contains('hidden')){ if (ev.key === 'Escape') closeRes(); return; }
     var confirmOpen = !$('confirmBox').classList.contains('hidden');
     if (chooserOpen() && !confirmOpen) return; /* 役割を選ぶまではほかの操作をしない */
     if (ev.key === 'Escape'){
@@ -4939,6 +5194,7 @@ else if (brokenNotice) infoDlg(brokenNotice);
 showNewVersion();
 askPersist();
 setupSW();
+setupAuto();
 })();
 </script>
 </body>
